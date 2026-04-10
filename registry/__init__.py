@@ -1,0 +1,1 @@
+# registry — Agent discovery service

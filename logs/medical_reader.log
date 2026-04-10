@@ -1,0 +1,20 @@
+[04/11/26 01:58:23] INFO     [Registry] \u2705 Registered:    agent_registry.py:104
+                             medical_reader |                                  
+                             capabilities=['pdf_extractio                      
+                             n',                                               
+                             'patient_data_extraction'] |                      
+                             port=8002                                         
+                    INFO     [medical_reader]      medical_reader_server.py:154
+                             Starting MCP server                               
+                             on port 8002 (SSE                                 
+                             transport)                                        
+INFO:     Started server process [31928]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60975 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60977 - "POST /messages/?session_id=7c30c893f69840ba95299aa6455f8249 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:60977 - "POST /messages/?session_id=7c30c893f69840ba95299aa6455f8249 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:60977 - "POST /messages/?session_id=7c30c893f69840ba95299aa6455f8249 HTTP/1.1" 202 Accepted
+[04/11/26 01:59:01] INFO     Processing request of type           server.py:727
+                             CallToolRequest                                   
