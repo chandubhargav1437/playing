@@ -7,6 +7,7 @@ Executes a TaskDAG by:
   3. Passing results through the context dict to downstream tasks
   4. Publishing A2A messages for full audit trail
   5. Handling timeouts and retries per task retry_policy
+  6. Trying ALL live agents for a capability before failing (FIX 7)
 
 No two agents share memory — all data flows through the Orchestrator context dict.
 """
@@ -15,7 +16,7 @@ import asyncio
 import json
 import logging
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from mcp import ClientSession
 from mcp.client.sse import sse_client
@@ -25,6 +26,44 @@ from core.task_dag import TaskDAG, TaskNode
 from registry.agent_registry import AgentRegistry, agent_registry
 
 logger = logging.getLogger(__name__)
+
+
+# ── Standalone retry helper (FIX 6) ───────────────────────────────────────────
+
+async def call_with_retry(
+    fn: Callable,
+    *args,
+    retries: int = 3,
+    base_delay: float = 1.0,
+) -> Any:
+    """
+    Try calling fn(*args) up to `retries` times with exponential backoff.
+
+    On failure, waits base_delay * (2 ** attempt) seconds before retrying.
+    On the final attempt, re-raises the exception.
+    Logs each retry attempt with logging.warning().
+    """
+    last_exc: Optional[Exception] = None
+
+    for attempt in range(retries):
+        try:
+            return await fn(*args)
+        except Exception as exc:
+            last_exc = exc
+            if attempt < retries - 1:
+                delay = base_delay * (2 ** attempt)
+                logging.warning(
+                    f"[call_with_retry] Attempt {attempt + 1}/{retries} failed: "
+                    f"{type(exc).__name__}: {exc} — retrying in {delay:.1f}s"
+                )
+                await asyncio.sleep(delay)
+            else:
+                logging.warning(
+                    f"[call_with_retry] Final attempt {attempt + 1}/{retries} failed: "
+                    f"{type(exc).__name__}: {exc} — giving up"
+                )
+
+    raise last_exc  # type: ignore[misc]
 
 
 # ── Task Result ────────────────────────────────────────────────────────────────
@@ -119,7 +158,7 @@ class Orchestrator:
 
         return tool_args
 
-    # ── Task execution with retry ──────────────────────────────────────────────
+    # ── Task execution with retry + multi-agent fallback (FIX 6 + 7) ───────────
 
     async def _execute_task(
         self,
@@ -129,49 +168,55 @@ class Orchestrator:
     ) -> TaskResult:
         """
         Execute a single task node:
-          1. Resolve capability → live agent via Registry
+          1. Resolve capability → ALL live agents via Registry (FIX 7)
           2. Build tool arguments from static args + runtime context
-          3. Call MCP tool over SSE with timeout + retry
-          4. Publish A2A audit messages
+          3. Try each agent in order; only fail if ALL agents fail
+          4. Use call_with_retry() for each attempt (FIX 6)
+          5. Publish A2A audit messages
         """
-        # Capability-based agent resolution — zero hardcoded names
-        agents = self.registry.query([task.capability])
+        # Capability-based agent resolution — get ALL live agents (FIX 7)
+        agents = self.registry.get_agents_for_capability(task.capability)
+        if not agents:
+            # Fallback to query() for backwards compatibility
+            agents = self.registry.query([task.capability])
+
         if not agents:
             err = f"No live agent registered for capability '{task.capability}'"
             self._log(f"❌ {err}")
             return TaskResult(task.task_id, task.capability, "failed", {}, err)
 
-        agent = agents[0]  # pick first available
         tool_args = self._build_tool_args(task, context)
-
-        # Publish A2A task_request for audit
-        req_msg = A2AMessage(
-            from_agent="orchestrator",
-            to_agent=agent.agent_id,
-            message_type="task_request",
-            correlation_id=correlation_id,
-            payload={
-                "tool":        task.tool_name,
-                "capability":  task.capability,
-                "arg_keys":    list(tool_args.keys()),
-            },
-        )
-        await self.bus.publish(req_msg)
-        self._log(
-            f"🔧 [{agent.agent_id}:{agent.port}] calling {task.tool_name} "
-            f"(corr={correlation_id[:8]})"
-        )
-
-        # Retry loop
-        max_retries = task.retry_policy.get("max_retries", 2)
-        backoff     = task.retry_policy.get("backoff_seconds", 5)
         last_error: Optional[str] = None
 
-        for attempt in range(max_retries + 1):
+        # FIX 7: Try each agent in order, only fail if ALL agents are unavailable
+        for agent in agents:
+            # Publish A2A task_request for audit
+            req_msg = A2AMessage(
+                from_agent="orchestrator",
+                to_agent=agent.agent_id,
+                message_type="task_request",
+                correlation_id=correlation_id,
+                payload={
+                    "tool":        task.tool_name,
+                    "capability":  task.capability,
+                    "arg_keys":    list(tool_args.keys()),
+                },
+            )
+            await self.bus.publish(req_msg)
+            self._log(
+                f"🔧 [{agent.agent_id}:{agent.port}] calling {task.tool_name} "
+                f"(corr={correlation_id[:8]})"
+            )
+
             try:
-                data = await asyncio.wait_for(
-                    self._call_mcp_tool(agent.sse_url, task.tool_name, tool_args),
-                    timeout=90.0,
+                # FIX 6: Use call_with_retry with exponential backoff
+                data = await call_with_retry(
+                    self._call_mcp_tool_with_timeout,
+                    agent.sse_url,
+                    task.tool_name,
+                    tool_args,
+                    retries=3,
+                    base_delay=1.0,
                 )
 
                 # Publish success response
@@ -188,24 +233,33 @@ class Orchestrator:
 
             except Exception as exc:
                 last_error = str(exc)
-                if attempt < max_retries:
-                    wait = backoff * (attempt + 1)
-                    self._log(
-                        f"⚠️  [{agent.agent_id}] attempt {attempt + 1} failed: "
-                        f"{exc} — retrying in {wait}s"
-                    )
-                    await asyncio.sleep(wait)
+                self._log(
+                    f"⚠️  [{agent.agent_id}] failed for {task.capability}: "
+                    f"{exc} — trying next agent..."
+                )
 
-        # All retries exhausted
+        # All agents exhausted for this capability
         await self.bus.publish(A2AMessage(
             from_agent="orchestrator",
-            to_agent=agent.agent_id,
+            to_agent="none",
             message_type="error",
             correlation_id=correlation_id,
             payload={"error": last_error, "capability": task.capability},
         ))
-        self._log(f"❌ [{agent.agent_id}] {task.capability} failed: {last_error}")
+        self._log(f"❌ All agents failed for {task.capability}: {last_error}")
         return TaskResult(task.task_id, task.capability, "failed", {}, last_error)
+
+    async def _call_mcp_tool_with_timeout(
+        self,
+        sse_url: str,
+        tool_name: str,
+        tool_args: Dict[str, Any],
+    ) -> Any:
+        """Wrapper that applies a 90-second timeout to _call_mcp_tool."""
+        return await asyncio.wait_for(
+            self._call_mcp_tool(sse_url, tool_name, tool_args),
+            timeout=90.0,
+        )
 
     # ── Public API ─────────────────────────────────────────────────────────────
 

@@ -1,273 +1,36 @@
-[04/11/26 01:58:22] INFO     [Registry] \u2705 Registered:    agent_registry.py:104
-                             planner |                                         
-                             capabilities=['planning',                         
-                             'dag_generation'] |                               
-                             port=8001                                         
-                    INFO     [planner] Starting MCP       planner_server.py:119
-                             server on port 8001 (SSE                          
-                             transport)                                        
-INFO:     Started server process [32672]
+2026-04-11 03:06:35,309 \u2502 INFO    \u2502 __main__ \u2502 [planner] Starting MCP server on port 8001 (SSE transport)
+2026-04-11 03:06:35,355 \u2502 INFO    \u2502 registry.agent_registry \u2502 [Registry] \u2705 Registered: planner | capabilities=['planning', 'dag_generation'] | port=8001
+2026-04-11 03:06:35,355 \u2502 INFO    \u2502 __main__ \u2502 [planner] \u2705 Registered in SQLite registry
+INFO:     Started server process [35944]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
-INFO:     127.0.0.1:50782 - "GET /sse HTTP/1.1" 200 OK
-INFO:     127.0.0.1:50784 - "POST /messages/?session_id=2b3156c38f794d9fae852614de67cd65 HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:50784 - "POST /messages/?session_id=2b3156c38f794d9fae852614de67cd65 HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:50784 - "POST /messages/?session_id=2b3156c38f794d9fae852614de67cd65 HTTP/1.1" 202 Accepted
-[04/11/26 01:58:53] INFO     Processing request of type           server.py:727
-                             CallToolRequest                                   
-[04/11/26 01:58:56] INFO     [LLM] Using Google Gemini model: llm_factory.py:40
-                             gemini-2.0-flash                                  
-                    INFO     AFC is enabled with max remote      models.py:5995
-                             calls: 10.                                        
-[04/11/26 01:58:57] INFO     HTTP Request: POST                 _client.py:1025
-                             https://generativelanguage.googlea                
-                             pis.com/v1beta/models/gemini-2.0-f                
-                             lash:generateContent "HTTP/1.1 429                
-                             Too Many Requests"                                
-                    INFO     Retrying                        before_sleep.py:65
-                             google.genai._api_client.BaseAp                   
-                             iClient._request_once in                          
-                             1.0664200593113202 seconds as                     
-                             it raised ClientError: 429                        
-                             RESOURCE_EXHAUSTED. {'error':                     
-                             {'code': 429, 'message': 'You                     
-                             exceeded your current quota,                      
-                             please check your plan and                        
-                             billing details. For more                         
-                             information on this error, head                   
-                             to:                                               
-                             https://ai.google.dev/gemini-ap                   
-                             i/docs/rate-limits. To monitor                    
-                             your current usage, head to:                      
-                             https://ai.dev/rate-limit. \n*                    
-                             Quota exceeded for metric:                        
-                             generativelanguage.googleapis.c                   
-                             om/generate_content_free_tier_r                   
-                             equests, limit: 0, model:                         
-                             gemini-2.0-flash\n* Quota                         
-                             exceeded for metric:                              
-                             generativelanguage.googleapis.c                   
-                             om/generate_content_free_tier_r                   
-                             equests, limit: 0, model:                         
-                             gemini-2.0-flash\n* Quota                         
-                             exceeded for metric:                              
-                             generativelanguage.googleapis.c                   
-                             om/generate_content_free_tier_i                   
-                             nput_token_count, limit: 0,                       
-                             model: gemini-2.0-flash\nPlease                   
-                             retry in 1.823236786s.',                          
-                             'status': 'RESOURCE_EXHAUSTED',                   
-                             'details': [{'@type':                             
-                             'type.googleapis.com/google.rpc                   
-                             .Help', 'links':                                  
-                             [{'description': 'Learn more                      
-                             about Gemini API quotas',                         
-                             'url':                                            
-                             'https://ai.google.dev/gemini-a                   
-                             pi/docs/rate-limits'}]},                          
-                             {'@type':                                         
-                             'type.googleapis.com/google.rpc                   
-                             .QuotaFailure', 'violations':                     
-                             [{'quotaMetric':                                  
-                             'generativelanguage.googleapis.                   
-                             com/generate_content_free_tier_                   
-                             requests', 'quotaId':                             
-                             'GenerateRequestsPerDayPerProje                   
-                             ctPerModel-FreeTier',                             
-                             'quotaDimensions': {'location':                   
-                             'global', 'model':                                
-                             'gemini-2.0-flash'}},                             
-                             {'quotaMetric':                                   
-                             'generativelanguage.googleapis.                   
-                             com/generate_content_free_tier_                   
-                             requests', 'quotaId':                             
-                             'GenerateRequestsPerMinutePerPr                   
-                             ojectPerModel-FreeTier',                          
-                             'quotaDimensions': {'location':                   
-                             'global', 'model':                                
-                             'gemini-2.0-flash'}},                             
-                             {'quotaMetric':                                   
-                             'generativelanguage.googleapis.                   
-                             com/generate_content_free_tier_                   
-                             input_token_count', 'quotaId':                    
-                             'GenerateContentInputTokensPerM                   
-                             odelPerMinute-FreeTier',                          
-                             'quotaDimensions': {'location':                   
-                             'global', 'model':                                
-                             'gemini-2.0-flash'}}]},                           
-                             {'@type':                                         
-                             'type.googleapis.com/google.rpc                   
-                             .RetryInfo', 'retryDelay':                        
-                             '1s'}]}}.                                         
-[04/11/26 01:58:58] INFO     HTTP Request: POST                 _client.py:1025
-                             https://generativelanguage.googlea                
-                             pis.com/v1beta/models/gemini-2.0-f                
-                             lash:generateContent "HTTP/1.1 429                
-                             Too Many Requests"                                
-                    INFO     Retrying                        before_sleep.py:65
-                             google.genai._api_client.BaseAp                   
-                             iClient._request_once in                          
-                             2.328435388590461 seconds as it                   
-                             raised ClientError: 429                           
-                             RESOURCE_EXHAUSTED. {'error':                     
-                             {'code': 429, 'message': 'You                     
-                             exceeded your current quota,                      
-                             please check your plan and                        
-                             billing details. For more                         
-                             information on this error, head                   
-                             to:                                               
-                             https://ai.google.dev/gemini-ap                   
-                             i/docs/rate-limits. To monitor                    
-                             your current usage, head to:                      
-                             https://ai.dev/rate-limit. \n*                    
-                             Quota exceeded for metric:                        
-                             generativelanguage.googleapis.c                   
-                             om/generate_content_free_tier_r                   
-                             equests, limit: 0, model:                         
-                             gemini-2.0-flash\n* Quota                         
-                             exceeded for metric:                              
-                             generativelanguage.googleapis.c                   
-                             om/generate_content_free_tier_r                   
-                             equests, limit: 0, model:                         
-                             gemini-2.0-flash\n* Quota                         
-                             exceeded for metric:                              
-                             generativelanguage.googleapis.c                   
-                             om/generate_content_free_tier_i                   
-                             nput_token_count, limit: 0,                       
-                             model: gemini-2.0-flash\nPlease                   
-                             retry in 547.068763ms.',                          
-                             'status': 'RESOURCE_EXHAUSTED',                   
-                             'details': [{'@type':                             
-                             'type.googleapis.com/google.rpc                   
-                             .Help', 'links':                                  
-                             [{'description': 'Learn more                      
-                             about Gemini API quotas',                         
-                             'url':                                            
-                             'https://ai.google.dev/gemini-a                   
-                             pi/docs/rate-limits'}]},                          
-                             {'@type':                                         
-                             'type.googleapis.com/google.rpc                   
-                             .QuotaFailure', 'violations':                     
-                             [{'quotaMetric':                                  
-                             'generativelanguage.googleapis.                   
-                             com/generate_content_free_tier_                   
-                             requests', 'quotaId':                             
-                             'GenerateRequestsPerDayPerProje                   
-                             ctPerModel-FreeTier',                             
-                             'quotaDimensions': {'location':                   
-                             'global', 'model':                                
-                             'gemini-2.0-flash'}},                             
-                             {'quotaMetric':                                   
-                             'generativelanguage.googleapis.                   
-                             com/generate_content_free_tier_                   
-                             requests', 'quotaId':                             
-                             'GenerateRequestsPerMinutePerPr                   
-                             ojectPerModel-FreeTier',                          
-                             'quotaDimensions': {'location':                   
-                             'global', 'model':                                
-                             'gemini-2.0-flash'}},                             
-                             {'quotaMetric':                                   
-                             'generativelanguage.googleapis.                   
-                             com/generate_content_free_tier_                   
-                             input_token_count', 'quotaId':                    
-                             'GenerateContentInputTokensPerM                   
-                             odelPerMinute-FreeTier',                          
-                             'quotaDimensions': {'location':                   
-                             'global', 'model':                                
-                             'gemini-2.0-flash'}}]},                           
-                             {'@type':                                         
-                             'type.googleapis.com/google.rpc                   
-                             .RetryInfo', 'retryDelay':                        
-                             '0s'}]}}.                                         
-[04/11/26 01:59:00] INFO     HTTP Request: POST                 _client.py:1025
-                             https://generativelanguage.googlea                
-                             pis.com/v1beta/models/gemini-2.0-f                
-                             lash:generateContent "HTTP/1.1 429                
-                             Too Many Requests"                                
-                    WARNING  [Planner] LLM failed (Error   planner_server.py:94
-                             calling model                                     
-                             'gemini-2.0-flash'                                
-                             (RESOURCE_EXHAUSTED): 429                         
-                             RESOURCE_EXHAUSTED. {'error':                     
-                             {'code': 429, 'message': 'You                     
-                             exceeded your current quota,                      
-                             please check your plan and                        
-                             billing details. For more                         
-                             information on this error,                        
-                             head to:                                          
-                             https://ai.google.dev/gemini-                     
-                             api/docs/rate-limits. To                          
-                             monitor your current usage,                       
-                             head to:                                          
-                             https://ai.dev/rate-limit.                        
-                             \n* Quota exceeded for                            
-                             metric:                                           
-                             generativelanguage.googleapis                     
-                             .com/generate_content_free_ti                     
-                             er_requests, limit: 0, model:                     
-                             gemini-2.0-flash\n* Quota                         
-                             exceeded for metric:                              
-                             generativelanguage.googleapis                     
-                             .com/generate_content_free_ti                     
-                             er_requests, limit: 0, model:                     
-                             gemini-2.0-flash\n* Quota                         
-                             exceeded for metric:                              
-                             generativelanguage.googleapis                     
-                             .com/generate_content_free_ti                     
-                             er_input_token_count, limit:                      
-                             0, model:                                         
-                             gemini-2.0-flash\nPlease                          
-                             retry in 58.016392255s.',                         
-                             'status':                                         
-                             'RESOURCE_EXHAUSTED',                             
-                             'details': [{'@type':                             
-                             'type.googleapis.com/google.r                     
-                             pc.Help', 'links':                                
-                             [{'description': 'Learn more                      
-                             about Gemini API quotas',                         
-                             'url':                                            
-                             'https://ai.google.dev/gemini                     
-                             -api/docs/rate-limits'}]},                        
-                             {'@type':                                         
-                             'type.googleapis.com/google.r                     
-                             pc.QuotaFailure',                                 
-                             'violations':                                     
-                             [{'quotaMetric':                                  
-                             'generativelanguage.googleapi                     
-                             s.com/generate_content_free_t                     
-                             ier_requests', 'quotaId':                         
-                             'GenerateRequestsPerDayPerPro                     
-                             jectPerModel-FreeTier',                           
-                             'quotaDimensions':                                
-                             {'location': 'global',                            
-                             'model':                                          
-                             'gemini-2.0-flash'}},                             
-                             {'quotaMetric':                                   
-                             'generativelanguage.googleapi                     
-                             s.com/generate_content_free_t                     
-                             ier_requests', 'quotaId':                         
-                             'GenerateRequestsPerMinutePer                     
-                             ProjectPerModel-FreeTier',                        
-                             'quotaDimensions':                                
-                             {'location': 'global',                            
-                             'model':                                          
-                             'gemini-2.0-flash'}},                             
-                             {'quotaMetric':                                   
-                             'generativelanguage.googleapi                     
-                             s.com/generate_content_free_t                     
-                             ier_input_token_count',                           
-                             'quotaId':                                        
-                             'GenerateContentInputTokensPe                     
-                             rModelPerMinute-FreeTier',                        
-                             'quotaDimensions': {'model':                      
-                             'gemini-2.0-flash',                               
-                             'location': 'global'}}]},                         
-                             {'@type':                                         
-                             'type.googleapis.com/google.r                     
-                             pc.RetryInfo', 'retryDelay':                      
-                             '58s'}]}}), using fallback                        
-                             DAG                                               
-INFO:     127.0.0.1:60972 - "POST /messages/?session_id=2b3156c38f794d9fae852614de67cd65 HTTP/1.1" 202 Accepted
-[04/11/26 01:59:01] INFO     Processing request of type           server.py:727
-                             ListToolsRequest                                  
+INFO:     127.0.0.1:63149 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63151 - "POST /messages/?session_id=e83b745f2ac9460b9bc9d49309d25e57 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:63151 - "POST /messages/?session_id=e83b745f2ac9460b9bc9d49309d25e57 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:63151 - "POST /messages/?session_id=e83b745f2ac9460b9bc9d49309d25e57 HTTP/1.1" 202 Accepted
+2026-04-11 03:07:08,616 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-11 03:07:11,816 \u2502 INFO    \u2502 mcp_servers.llm_factory \u2502 [LLM] Using Google Gemini model: gemini-2.0-flash
+2026-04-11 03:07:12,059 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-11 03:07:14,038 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-11 03:07:14,046 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 1.3476939514259314 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\nPlease retry in 44.956807031s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '44s'}]}}.
+2026-04-11 03:07:15,566 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-11 03:07:15,570 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 2.2833565156360445 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\nPlease retry in 43.248814927s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'model': 'gemini-2.0-flash', 'location': 'global'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '43s'}]}}.
+2026-04-11 03:07:18,126 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-11 03:07:18,127 \u2502 WARNING \u2502 __main__ \u2502 [Planner] LLM failed (Error calling model 'gemini-2.0-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\nPlease retry in 40.782823811s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.0-flash', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.0-flash', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '40s'}]}}), using fallback DAG
+INFO:     127.0.0.1:51847 - "POST /messages/?session_id=e83b745f2ac9460b9bc9d49309d25e57 HTTP/1.1" 202 Accepted
+2026-04-11 03:07:18,404 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:56616 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56618 - "POST /messages/?session_id=0d9d600b9d274dc7a28552b1a6603c52 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:56618 - "POST /messages/?session_id=0d9d600b9d274dc7a28552b1a6603c52 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:56618 - "POST /messages/?session_id=0d9d600b9d274dc7a28552b1a6603c52 HTTP/1.1" 202 Accepted
+2026-04-11 03:26:21,232 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-11 03:26:21,278 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-11 03:26:22,031 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-11 03:26:22,038 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 1.9210705584787313 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\nPlease retry in 36.817686098s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '36s'}]}}.
+2026-04-11 03:26:24,178 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-11 03:26:24,182 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 2.101921476101409 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\nPlease retry in 34.674014466s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'model': 'gemini-2.0-flash', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.0-flash', 'location': 'global'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '34s'}]}}.
+2026-04-11 03:26:26,432 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-11 03:26:26,437 \u2502 WARNING \u2502 __main__ \u2502 [Planner] LLM failed (Error calling model 'gemini-2.0-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\nPlease retry in 32.366929975s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.0-flash', 'location': 'global'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '32s'}]}}), using fallback DAG
+INFO:     127.0.0.1:50171 - "POST /messages/?session_id=0d9d600b9d274dc7a28552b1a6603c52 HTTP/1.1" 202 Accepted
+2026-04-11 03:26:26,744 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest

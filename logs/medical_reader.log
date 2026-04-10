@@ -1,20 +1,17 @@
-[04/11/26 01:58:23] INFO     [Registry] \u2705 Registered:    agent_registry.py:104
-                             medical_reader |                                  
-                             capabilities=['pdf_extractio                      
-                             n',                                               
-                             'patient_data_extraction'] |                      
-                             port=8002                                         
-                    INFO     [medical_reader]      medical_reader_server.py:154
-                             Starting MCP server                               
-                             on port 8002 (SSE                                 
-                             transport)                                        
-INFO:     Started server process [31928]
+2026-04-11 03:06:36,283 \u2502 INFO    \u2502 __main__ \u2502 [medical_reader] Starting MCP server on port 8002 (SSE transport)
+2026-04-11 03:06:36,310 \u2502 INFO    \u2502 registry.agent_registry \u2502 [Registry] \u2705 Registered: medical_reader | capabilities=['pdf_extraction', 'patient_data_extraction'] | port=8002
+2026-04-11 03:06:36,311 \u2502 INFO    \u2502 __main__ \u2502 [medical_reader] \u2705 Registered in SQLite registry
+INFO:     Started server process [33420]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
-INFO:     127.0.0.1:60975 - "GET /sse HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60977 - "POST /messages/?session_id=7c30c893f69840ba95299aa6455f8249 HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:60977 - "POST /messages/?session_id=7c30c893f69840ba95299aa6455f8249 HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:60977 - "POST /messages/?session_id=7c30c893f69840ba95299aa6455f8249 HTTP/1.1" 202 Accepted
-[04/11/26 01:59:01] INFO     Processing request of type           server.py:727
-                             CallToolRequest                                   
+INFO:     127.0.0.1:51849 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51851 - "POST /messages/?session_id=99aca74158ae4fc4948d3f447ee5c03d HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51851 - "POST /messages/?session_id=99aca74158ae4fc4948d3f447ee5c03d HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51851 - "POST /messages/?session_id=99aca74158ae4fc4948d3f447ee5c03d HTTP/1.1" 202 Accepted
+2026-04-11 03:07:18,998 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+INFO:     127.0.0.1:50173 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50175 - "POST /messages/?session_id=3de607f9e32140eaa53a7651d9a0adc4 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:50175 - "POST /messages/?session_id=3de607f9e32140eaa53a7651d9a0adc4 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:50175 - "POST /messages/?session_id=3de607f9e32140eaa53a7651d9a0adc4 HTTP/1.1" 202 Accepted
+2026-04-11 03:26:27,422 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest

@@ -16,15 +16,18 @@ import logging
 import os
 import sys
 
-import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 from mcp.server.fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 load_dotenv()
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s │ %(levelname)-7s │ %(name)s │ %(message)s",
+)
 logger = logging.getLogger(__name__)
 
 from mcp_servers.shared_tools import extract_pdf_text
@@ -73,6 +76,13 @@ Respond with ONLY valid JSON (no markdown fences):
 """
 
 
+# ── Health endpoint (FIX 3) ────────────────────────────────────────────────────
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health_check(request: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok", "agent": AGENT_ID, "port": PORT})
+
+
 # ── MCP Tool ───────────────────────────────────────────────────────────────────
 
 @mcp.tool()
@@ -97,7 +107,6 @@ def extract_patient_data(pdf_path: str) -> str:
         _latest_patient_data = result
         return json.dumps(result)
 
-    # Step 1: Extract raw text via shared tool
     raw_text = extract_pdf_text(pdf_path)
 
     if raw_text.startswith("[ERROR]"):
@@ -107,7 +116,6 @@ def extract_patient_data(pdf_path: str) -> str:
 
     logger.info(f"[MedicalReader] Extracted {len(raw_text)} chars from PDF")
 
-    # Step 2: LLM structured extraction
     prompt = MEDICAL_READER_PROMPT.format(document_text=raw_text[:8000])
 
     try:
@@ -126,7 +134,7 @@ def extract_patient_data(pdf_path: str) -> str:
         )
 
     except Exception as e:
-        logger.error(f"[MedicalReader] LLM failed: {e}")
+        logger.error(f"[MedicalReader] LLM failed: {type(e).__name__}: {e}")
         patient_data = {
             "status": "error",
             "reason": str(e),
@@ -145,29 +153,24 @@ def get_latest_patient_data() -> str:
     return json.dumps(_latest_patient_data)
 
 
-# ── FastAPI health endpoint (FIX 3) ───────────────────────────────────────────
+# ── Registry + Heartbeat ───────────────────────────────────────────────────────
 
-health_app = FastAPI()
+async def _register_with_registry() -> None:
+    try:
+        from registry.agent_registry import agent_registry
+        agent_registry.register(agent_id=AGENT_ID, capabilities=CAPABILITIES, port=PORT)
+        logger.info(f"[{AGENT_ID}] ✅ Registered in SQLite registry")
+    except Exception as exc:
+        logger.error(f"[{AGENT_ID}] Registry registration failed: {exc}")
 
 
-@health_app.get("/health")
-async def health_check():
-    return JSONResponse({"status": "ok", "agent": AGENT_ID, "port": PORT})
-
-
-# ── Heartbeat background task (FIX 4) ─────────────────────────────────────────
-
-async def heartbeat_loop():
-    """POST heartbeat to registry every 30 seconds (best-effort, never crash)."""
-    await asyncio.sleep(5)
+async def heartbeat_loop() -> None:
+    """Update registry heartbeat every 30 seconds (best-effort, never crash)."""
+    await asyncio.sleep(10)
     while True:
         try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                await client.post(
-                    "http://localhost:8000/registry/heartbeat",
-                    json={"agent_id": AGENT_ID, "port": PORT},
-                    headers={"X-Agent-Secret": os.getenv("AGENT_SECRET", "")},
-                )
+            from registry.agent_registry import agent_registry
+            agent_registry.heartbeat(AGENT_ID)
         except Exception:
             pass
         await asyncio.sleep(30)
@@ -175,15 +178,12 @@ async def heartbeat_loop():
 
 # ── Entry point ────────────────────────────────────────────────────────────────
 
+async def _run_server():
+    await _register_with_registry()
+    asyncio.create_task(heartbeat_loop())
+    await mcp.run_sse_async()
+
+
 if __name__ == "__main__":
-    import uvicorn
-
-    mcp_app = mcp.sse_app()
-    mcp_app.mount("/", health_app)
-
-    @mcp_app.on_event("startup")
-    async def _on_startup():
-        asyncio.create_task(heartbeat_loop())
-
     logger.info(f"[{AGENT_ID}] Starting MCP server on port {PORT} (SSE transport)")
-    uvicorn.run(mcp_app, host="0.0.0.0", port=PORT, log_level="info")
+    asyncio.run(_run_server())

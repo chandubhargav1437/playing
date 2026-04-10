@@ -24,6 +24,19 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# ── Constants ──────────────────────────────────────────────────────────────────
+
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+LOGS_DIR = os.path.join(PROJECT_ROOT, "logs")
+
+AGENT_LOG_FILES = [
+    ("🧠 Planner",          "planner"),
+    ("📄 Medical Reader",   "medical_reader"),
+    ("📊 Lab Analyzer",     "lab_analyzer"),
+    ("🚨 Risk Detector",    "risk_detector"),
+    ("📝 Report Generator", "report_generator"),
+]
+
 
 def main():
     # ── Custom CSS ────────────────────────────────────────────────────────────
@@ -136,9 +149,9 @@ def main():
         st.markdown("---")
         st.markdown("### 🧪 Demo Scenarios")
         st.markdown("""
-        **Scenario 1**: Normal patient → no risks  
-        **Scenario 2**: Diabetic patient → risks flagged  
-        **Scenario 3**: Excel only → adaptive behavior  
+        **Scenario 1**: Normal patient → no risks
+        **Scenario 2**: Diabetic patient → risks flagged
+        **Scenario 3**: Excel only → adaptive behavior
         """)
 
         st.markdown("---")
@@ -148,6 +161,8 @@ def main():
     # ── Main area ─────────────────────────────────────────────────────────────
     if not run_button:
         _show_landing()
+        # Still show log viewer on landing page
+        _show_live_agent_logs()
         return
 
     if not pdf_file and not excel_file and not notes_text:
@@ -185,6 +200,10 @@ def main():
     st.markdown("---")
     _run_analysis(input_files)
 
+    # ── Live agent logs (FIX 11) — below main analysis output ─────────────────
+    st.markdown("---")
+    _show_live_agent_logs()
+
 
 # ── Agent status sidebar widget ───────────────────────────────────────────────
 
@@ -211,6 +230,37 @@ def _show_agent_status():
         st.markdown(f"{status} {name} (:{port})")
 
 
+# ── Live agent logs viewer (FIX 11) ───────────────────────────────────────────
+
+def _show_live_agent_logs():
+    """
+    Display the last 20 lines of each agent's log file in a collapsible expander.
+    A Refresh button triggers st.rerun() to reload the latest log content.
+    """
+    st.markdown("### 📋 Live Agent Logs")
+
+    if st.button("🔄 Refresh logs", key="refresh_logs_btn"):
+        st.rerun()
+
+    with st.expander("Live agent logs", expanded=True):
+        cols = st.columns(len(AGENT_LOG_FILES))
+
+        for col, (agent_label, agent_id) in zip(cols, AGENT_LOG_FILES):
+            log_path = os.path.join(LOGS_DIR, f"{agent_id}.log")
+            with col:
+                st.caption(agent_label)
+                if not os.path.exists(log_path):
+                    st.caption("not started")
+                else:
+                    try:
+                        with open(log_path, "r", encoding="utf-8", errors="replace") as f:
+                            lines = f.readlines()
+                        last_20 = "".join(lines[-20:]) if lines else "(empty log)"
+                        st.code(last_20, language=None)
+                    except Exception as exc:
+                        st.caption(f"error reading log: {exc}")
+
+
 # ── Analysis runner ───────────────────────────────────────────────────────────
 
 def _run_analysis(input_files: dict):
@@ -224,13 +274,11 @@ def _run_analysis(input_files: dict):
     progress_bar = st.progress(0, text="Submitting to A2A message bus...")
     displayed_logs: list = []
 
-    # Run the full pipeline (blocking in a thread; returns when done)
     with st.spinner("MedFlow AI agents are processing…"):
         final_result = run_analysis_sync(input_files)
 
     progress_bar.progress(1.0, text="✅ Analysis complete!")
 
-    # Display all execution logs
     for entry in final_result.get("execution_log", []):
         if entry not in displayed_logs:
             displayed_logs.append(entry)
@@ -241,7 +289,6 @@ def _run_analysis(input_files: dict):
         log_html += f'<div class="log-entry {css_class}">{html.escape(entry)}</div>'
     log_placeholder.markdown(log_html, unsafe_allow_html=True)
 
-    # Save to session state for Q&A chat
     st.session_state["final_result"] = final_result
 
     st.markdown("---")
@@ -363,10 +410,10 @@ def _display_risks(risks: list):
         emoji = "🔴" if conf >= 0.7 else "🟡" if conf >= 0.4 else "🟢"
         severity = risk.get("severity", "unknown").upper()
 
-        safe_risk       = html.escape(str(risk.get("risk", "Unknown Risk")))
-        safe_exp        = html.escape(str(risk.get("explanation", "N/A")))
+        safe_risk        = html.escape(str(risk.get("risk", "Unknown Risk")))
+        safe_exp         = html.escape(str(risk.get("explanation", "N/A")))
         safe_conf_reason = html.escape(str(risk.get("confidence_reason", "N/A")))
-        safe_rec        = html.escape(str(risk.get("recommendation", "N/A")))
+        safe_rec         = html.escape(str(risk.get("recommendation", "N/A")))
 
         st.markdown(f"""
         <div class="risk-card {css}">

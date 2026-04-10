@@ -16,15 +16,18 @@ import logging
 import os
 import sys
 
-import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 from mcp.server.fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 load_dotenv()
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s │ %(levelname)-7s │ %(name)s │ %(message)s",
+)
 logger = logging.getLogger(__name__)
 
 from mcp_servers.llm_factory import get_llm
@@ -55,7 +58,7 @@ WRITING RULES:
   - Write for physicians; use appropriate medical terminology
   - Be concise but complete
   - Mark critical findings with ⚠️
-  - Include confidence scores next to each risk  
+  - Include confidence scores next to each risk
   - Make all recommendations specific and actionable
 
 AVAILABLE DATA:
@@ -66,7 +69,6 @@ Warnings:          {warnings}
 
 Generate a professional clinical summary report in Markdown format.
 """
-
 
 
 def _fallback_report(
@@ -120,6 +122,13 @@ def _fallback_report(
     return "\n".join(lines)
 
 
+# ── Health endpoint (FIX 3) ────────────────────────────────────────────────────
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health_check(request: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok", "agent": AGENT_ID, "port": PORT})
+
+
 # ── MCP Tool ───────────────────────────────────────────────────────────────────
 
 @mcp.tool()
@@ -131,16 +140,6 @@ def generate_report(
 ) -> str:
     """
     Synthesise all agent outputs into a professional Markdown clinical report.
-
-    Args:
-        patient_data: Structured patient info (from Medical Reader).
-        lab_results:  Structured lab findings (from Lab Analyzer).
-        risks:        List of detected risks (from Risk Detector).
-        warnings:     Accumulated warnings from all prior agents.
-
-    Returns:
-        JSON string with key "report" containing a Markdown-formatted
-        clinical summary ready for physician review.
     """
     global _latest_report
 
@@ -157,7 +156,7 @@ def generate_report(
         logger.info(f"[ReportGenerator] Report ready ({len(report)} chars)")
 
     except Exception as e:
-        logger.error(f"[ReportGenerator] LLM failed: {e} — using fallback report")
+        logger.error(f"[ReportGenerator] LLM failed: {type(e).__name__}: {e} — using fallback")
         report = _fallback_report(patient_data, lab_results, risks, warnings)
 
     _latest_report = report
@@ -172,29 +171,23 @@ def get_latest_report() -> str:
     return json.dumps({"report": _latest_report})
 
 
-# ── FastAPI health endpoint (FIX 3) ───────────────────────────────────────────
+# ── Registry + Heartbeat ───────────────────────────────────────────────────────
 
-health_app = FastAPI()
+async def _register_with_registry() -> None:
+    try:
+        from registry.agent_registry import agent_registry
+        agent_registry.register(agent_id=AGENT_ID, capabilities=CAPABILITIES, port=PORT)
+        logger.info(f"[{AGENT_ID}] ✅ Registered in SQLite registry")
+    except Exception as exc:
+        logger.error(f"[{AGENT_ID}] Registry registration failed: {exc}")
 
 
-@health_app.get("/health")
-async def health_check():
-    return JSONResponse({"status": "ok", "agent": AGENT_ID, "port": PORT})
-
-
-# ── Heartbeat background task (FIX 4) ─────────────────────────────────────────
-
-async def heartbeat_loop():
-    """POST heartbeat to registry every 30 seconds (best-effort, never crash)."""
-    await asyncio.sleep(5)
+async def heartbeat_loop() -> None:
+    await asyncio.sleep(10)
     while True:
         try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                await client.post(
-                    "http://localhost:8000/registry/heartbeat",
-                    json={"agent_id": AGENT_ID, "port": PORT},
-                    headers={"X-Agent-Secret": os.getenv("AGENT_SECRET", "")},
-                )
+            from registry.agent_registry import agent_registry
+            agent_registry.heartbeat(AGENT_ID)
         except Exception:
             pass
         await asyncio.sleep(30)
@@ -202,15 +195,12 @@ async def heartbeat_loop():
 
 # ── Entry point ────────────────────────────────────────────────────────────────
 
+async def _run_server():
+    await _register_with_registry()
+    asyncio.create_task(heartbeat_loop())
+    await mcp.run_sse_async()
+
+
 if __name__ == "__main__":
-    import uvicorn
-
-    mcp_app = mcp.sse_app()
-    mcp_app.mount("/", health_app)
-
-    @mcp_app.on_event("startup")
-    async def _on_startup():
-        asyncio.create_task(heartbeat_loop())
-
     logger.info(f"[{AGENT_ID}] Starting MCP server on port {PORT} (SSE transport)")
-    uvicorn.run(mcp_app, host="0.0.0.0", port=PORT, log_level="info")
+    asyncio.run(_run_server())

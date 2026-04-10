@@ -5,6 +5,9 @@ Launches all 5 MCP agent servers as independent OS subprocesses (SSE transport),
 waits for them to become healthy, and provides a synchronous wrapper that
 Streamlit can call without touching asyncio directly.
 
+Registry is now SQLite-backed (registry.db) — shared across ALL processes
+automatically. The old _bootstrap_registry() hack is no longer needed.
+
 Usage:
     # Start all servers (blocking — keeps them alive):
     python main.py
@@ -41,33 +44,33 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 AGENT_SERVERS: List[Dict[str, Any]] = [
     {
-        "agent_id":    "planner",
-        "script":      os.path.join(PROJECT_ROOT, "mcp_servers", "planner_server.py"),
-        "port":        8001,
+        "agent_id":     "planner",
+        "script":       os.path.join(PROJECT_ROOT, "mcp_servers", "planner_server.py"),
+        "port":         8001,
         "capabilities": ["planning", "dag_generation"],
     },
     {
-        "agent_id":    "medical_reader",
-        "script":      os.path.join(PROJECT_ROOT, "mcp_servers", "medical_reader_server.py"),
-        "port":        8002,
+        "agent_id":     "medical_reader",
+        "script":       os.path.join(PROJECT_ROOT, "mcp_servers", "medical_reader_server.py"),
+        "port":         8002,
         "capabilities": ["pdf_extraction", "patient_data_extraction"],
     },
     {
-        "agent_id":    "lab_analyzer",
-        "script":      os.path.join(PROJECT_ROOT, "mcp_servers", "lab_analyzer_server.py"),
-        "port":        8003,
+        "agent_id":     "lab_analyzer",
+        "script":       os.path.join(PROJECT_ROOT, "mcp_servers", "lab_analyzer_server.py"),
+        "port":         8003,
         "capabilities": ["lab_analysis", "reference_range_checking"],
     },
     {
-        "agent_id":    "risk_detector",
-        "script":      os.path.join(PROJECT_ROOT, "mcp_servers", "risk_detector_server.py"),
-        "port":        8004,
+        "agent_id":     "risk_detector",
+        "script":       os.path.join(PROJECT_ROOT, "mcp_servers", "risk_detector_server.py"),
+        "port":         8004,
         "capabilities": ["risk_detection", "clinical_reasoning"],
     },
     {
-        "agent_id":    "report_generator",
-        "script":      os.path.join(PROJECT_ROOT, "mcp_servers", "report_generator_server.py"),
-        "port":        8005,
+        "agent_id":     "report_generator",
+        "script":       os.path.join(PROJECT_ROOT, "mcp_servers", "report_generator_server.py"),
+        "port":         8005,
         "capabilities": ["report_generation", "clinical_summarization"],
     },
 ]
@@ -75,7 +78,6 @@ AGENT_SERVERS: List[Dict[str, Any]] = [
 # ── Process management ────────────────────────────────────────────────────────
 
 _procs: List[subprocess.Popen] = []
-
 
 # ── Log directory ─────────────────────────────────────────────────────────────
 LOGS_DIR = os.path.join(PROJECT_ROOT, "logs")
@@ -140,6 +142,9 @@ def wait_for_agents(timeout: float = 90.0, poll_interval: float = 3.0) -> bool:
 
     TCP socket check avoids the httpx SSE streaming hang (httpx.get() on an
     SSE endpoint waits forever for a complete response body).
+
+    NOTE: Agents self-register into the SQLite registry.db on startup.
+    No need to manually populate the registry here.
     """
     deadline = time.time() + timeout
     pending = {spec["agent_id"]: spec["port"] for spec in AGENT_SERVERS}
@@ -153,15 +158,6 @@ def wait_for_agents(timeout: float = 90.0, poll_interval: float = 3.0) -> bool:
                 logger.info(f"[{agent_id}] ✅ Ready on port {port}")
                 pending.pop(agent_id)
 
-                # Register in the in-process registry
-                from registry.agent_registry import agent_registry
-                spec = next(s for s in AGENT_SERVERS if s["agent_id"] == agent_id)
-                agent_registry.register(
-                    agent_id=agent_id,
-                    capabilities=spec["capabilities"],
-                    port=port,
-                )
-
         if pending:
             time.sleep(poll_interval)
 
@@ -174,73 +170,22 @@ def wait_for_agents(timeout: float = 90.0, poll_interval: float = 3.0) -> bool:
     return True
 
 
-# ── Heartbeat background task ─────────────────────────────────────────────────
-
-async def _heartbeat_loop() -> None:
-    """Update registry heartbeats every 30 s for all live agents."""
-    from registry.agent_registry import agent_registry
-    while True:
-        await asyncio.sleep(30)
-        for spec in AGENT_SERVERS:
-            agent_registry.heartbeat(spec["agent_id"])
-
-
-# ── Registry bootstrap (cross-process fix) ────────────────────────────────────
-
-def _bootstrap_registry() -> None:
-    """
-    Populate the in-memory AgentRegistry of the CALLING process by TCP-probing
-    the known agent ports.
-
-    WHY THIS IS NEEDED:
-    main.py runs as one process and populates its own registry.
-    Streamlit (app.py) is a completely separate Python process with its own
-    empty registry singleton. Before the Orchestrator can route tasks by
-    capability, the registry in this process must be seeded with the live agents.
-    """
-    from registry.agent_registry import agent_registry
-    registered_any = False
-    for spec in AGENT_SERVERS:
-        if _is_port_open("127.0.0.1", spec["port"]):
-            if not agent_registry.get_agent(spec["agent_id"]):
-                agent_registry.register(
-                    agent_id=spec["agent_id"],
-                    capabilities=spec["capabilities"],
-                    port=spec["port"],
-                )
-                registered_any = True
-            else:
-                # Refresh heartbeat to reset TTL
-                agent_registry.heartbeat(spec["agent_id"])
-        else:
-            logger.warning(
-                f"[Bootstrap] Agent '{spec['agent_id']}' not reachable on port "
-                f"{spec['port']} — is main.py running?"
-            )
-
-    if registered_any:
-        from registry.agent_registry import agent_registry as reg
-        count = len(reg.list_all())
-        logger.info(f"[Bootstrap] Registry populated — {count} live agents registered")
-
-
 # ── Core async analysis pipeline ──────────────────────────────────────────────
 
 async def run_analysis(input_files: Dict[str, str]) -> Dict[str, Any]:
     """
     Full async pipeline:
-      1. Bootstrap registry in this process (TCP-probe live agent ports)
-      2. Call Planner MCP server → generate capability-based Task DAG
-      3. Pass DAG to Orchestrator → executes tasks via MCP/SSE
-      4. Return structured result dict (Streamlit-compatible)
+      1. Call Planner MCP server → generate capability-based Task DAG
+      2. Pass DAG to Orchestrator → executes tasks via MCP/SSE
+      3. Return structured result dict (Streamlit-compatible)
+
+    The SQLite registry is shared across processes — agents self-register
+    on startup, so no manual seeding is required.
     """
     from mcp import ClientSession
     from mcp.client.sse import sse_client
     from core.task_dag import build_dag_from_llm_response, build_fallback_dag, TaskDAG
     from a2a.orchestrator import Orchestrator
-
-    # ── Step 0: Seed registry in this process ─────────────────────────────────
-    _bootstrap_registry()
 
     planner_url = "http://localhost:8001/sse"
     available_inputs = {
@@ -346,7 +291,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     print("\n[OK] All agents ready!")
-    print("\nAgent Registry:")
+    print("\nAgent Registry (SQLite-backed — shared across all processes):")
     from registry.agent_registry import agent_registry
     for a in agent_registry.list_all():
         print(f"  * {a.agent_id:20s} {a.sse_url}  caps={a.capabilities}")
@@ -355,11 +300,8 @@ if __name__ == "__main__":
     print("Press Ctrl+C to stop all agents.\n")
 
     try:
-        # Keep main process alive; agents run as subprocesses
         while True:
-            time.sleep(30)
-            for spec in AGENT_SERVERS:
-                agent_registry.heartbeat(spec["agent_id"])
+            time.sleep(60)
     except KeyboardInterrupt:
         pass
     finally:
