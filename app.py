@@ -42,88 +42,193 @@ def main():
     # ── Custom CSS ────────────────────────────────────────────────────────────
     st.markdown("""
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap');
 
-        .stApp { font-family: 'Inter', sans-serif; }
-
-        .main-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0d9488 100%);
-            padding: 2rem 2.5rem;
-            border-radius: 16px;
-            margin-bottom: 2rem;
-            color: white;
+        .stApp { 
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
         }
-        .main-header h1 { margin: 0; font-size: 2.2rem; font-weight: 700; }
-        .main-header p  { margin: 0.5rem 0 0 0; opacity: 0.85; font-size: 1.05rem; }
+
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif !important; }
+
+        header[data-testid="stHeader"] { background-color: transparent !important; }
+
+        /* Main animated gradient header */
+        .main-header {
+            position: relative;
+            padding: 3rem;
+            border-radius: 24px;
+            margin-bottom: 2.5rem;
+            color: white;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #0f172a, #1e3a8a, #0f766e, #047857);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            box-shadow: 0 20px 40px -15px rgba(15, 118, 110, 0.4);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphic overlay for header content */
+        .header-content {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 16px;
+        }
+
+        .main-header h1 { 
+            margin: 0; 
+            font-size: 2.8rem; 
+            font-weight: 700; 
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-header p  { 
+            margin: 0.8rem 0 0 0; 
+            opacity: 0.9; 
+            font-size: 1.15rem; 
+            font-weight: 300;
+        }
 
         .arch-badge {
-            display: inline-block;
-            background: rgba(255,255,255,0.15);
-            border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 20px;
-            padding: 0.2rem 0.8rem;
-            font-size: 0.78rem;
-            margin-top: 0.5rem;
-            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            margin-top: 1.2rem;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+        .arch-badge:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
         }
 
+        /* Logs timeline with smooth left border and soft background */
         .log-entry {
-            padding: 0.5rem 1rem;
-            margin: 0.3rem 0;
-            border-radius: 8px;
-            font-size: 0.92rem;
+            padding: 0.8rem 1.2rem;
+            margin: 0.5rem 0;
+            border-radius: 12px;
+            font-size: 0.95rem;
             border-left: 4px solid;
+            transition: all 0.2s ease;
+            background: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
-        .log-planner { background: #eef2ff; border-color: #6366f1; color: #312e81; }
-        .log-reader  { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
-        .log-lab     { background: #fff7ed; border-color: #f59e0b; color: #78350f; }
-        .log-risk    { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
-        .log-report  { background: #f0f9ff; border-color: #0ea5e9; color: #0c4a6e; }
-        .log-warning { background: #fefce8; border-color: #eab308; color: #713f12; }
-        .log-success { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
-        .log-orch    { background: #f5f3ff; border-color: #8b5cf6; color: #4c1d95; }
+        .log-entry:hover { transform: translateX(4px); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
 
+        .log-planner { border-color: #6366f1; color: #312e81; }
+        .log-reader  { border-color: #10b981; color: #064e3b; }
+        .log-lab     { border-color: #f59e0b; color: #78350f; }
+        .log-risk    { border-color: #ef4444; color: #7f1d1d; }
+        .log-report  { border-color: #0ea5e9; color: #0c4a6e; }
+        .log-warning { border-color: #eab308; color: #713f12; }
+        .log-success { border-color: #22c55e; color: #14532d; }
+        .log-orch    { border-color: #8b5cf6; color: #4c1d95; }
+
+        /* Dashboard Cards */
         .metric-card {
             background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 1.2rem;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 16px;
+            padding: 1.8rem;
             text-align: center;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
         }
-        .metric-card h3 { margin: 0; font-size: 1.8rem; font-weight: 700; }
-        .metric-card p  { margin: 0.3rem 0 0 0; font-size: 0.85rem; color: #64748b; }
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, #0ea5e9, #10b981);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+        }
+        .metric-card:hover::before { opacity: 1; }
+        .metric-card h3 { margin: 0; font-size: 2.8rem; font-weight: 700; line-height: 1.2; }
+        .metric-card p  { margin: 0.5rem 0 0 0; font-size: 1rem; color: #64748b; font-weight: 500; }
 
+        /* Risk Cards */
         .risk-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 1.2rem;
-            margin: 0.6rem 0;
             background: white;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 0.8rem 0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
         }
-        .risk-high { border-left: 5px solid #ef4444; }
-        .risk-mod  { border-left: 5px solid #f59e0b; }
-        .risk-low  { border-left: 5px solid #22c55e; }
+        .risk-card:hover { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .risk-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+        .risk-high::before { background: #ef4444; }
+        .risk-mod::before  { background: #f59e0b; }
+        .risk-low::before  { background: #22c55e; }
+
+        .risk-card h4 { margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: #0f172a; }
+        .risk-card p { margin: 0.4rem 0; font-size: 0.95rem; color: #475569; }
+        .risk-card strong { color: #1e293b; font-weight: 600; }
 
         .agent-pill {
-            display: inline-block;
-            background: #f1f5f9;
-            border-radius: 12px;
-            padding: 0.2rem 0.7rem;
-            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 600;
             margin: 0.2rem;
-            color: #475569;
+            color: #334155;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
+
+        /* Button overrides */
+        [data-testid="baseButton-primary"] {
+            background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+            border: none !important;
+            box-shadow: 0 4px 14px 0 rgba(13, 148, 136, 0.39) !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            transition: all 0.3s ease !important;
+        }
+        [data-testid="baseButton-primary"]:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 20px rgba(13, 148, 136, 0.5) !important;
+        }
+        
     </style>
     """, unsafe_allow_html=True)
 
     # ── Header ────────────────────────────────────────────────────────────────
     st.markdown("""
     <div class="main-header">
-        <h1>🏥 MedFlow AI</h1>
-        <p>Autonomous Clinical Workflow Intelligence — Multi-Agent Analysis with Explainable AI</p>
-        <span class="arch-badge">⚡ A2A + MCP Architecture · SSE Transport · 5 Independent Agents</span>
+        <div class="header-content">
+            <h1>🏥 MedFlow AI</h1>
+            <p>Autonomous Clinical Workflow Intelligence with Explainable AI</p>
+            <span class="arch-badge">⚡ A2A + MCP Architecture &nbsp;·&nbsp; SSE Transport &nbsp;·&nbsp; 5 Independent Agents</span>
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -372,22 +477,25 @@ def _show_landing():
     with col1:
         st.markdown("""
         <div class="metric-card">
-            <h3>🤖</h3>
-            <p>5 Independent MCP Servers</p>
+            <h3 style="font-size: 3rem; margin-bottom: -10px;">🤖</h3>
+            <h3 style="font-size: 1.4rem; color: #0f172a; margin-top: 10px;">5 Independent Servers</h3>
+            <p>MCP agents running on parallel TCP ports</p>
         </div>
         """, unsafe_allow_html=True)
     with col2:
         st.markdown("""
         <div class="metric-card">
-            <h3>🔄</h3>
-            <p>Capability-Based DAG Routing</p>
+            <h3 style="font-size: 3rem; margin-bottom: -10px;">🔄</h3>
+            <h3 style="font-size: 1.4rem; color: #0f172a; margin-top: 10px;">Capability Routing</h3>
+            <p>Decoupled DAG planning via Agent Registry</p>
         </div>
         """, unsafe_allow_html=True)
     with col3:
         st.markdown("""
         <div class="metric-card">
-            <h3>💡</h3>
-            <p>Explainable AI Risks</p>
+            <h3 style="font-size: 3rem; margin-bottom: -10px;">💡</h3>
+            <h3 style="font-size: 1.4rem; color: #0f172a; margin-top: 10px;">Explainable AI</h3>
+            <p>Actionable insights with confidence scores</p>
         </div>
         """, unsafe_allow_html=True)
 
