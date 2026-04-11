@@ -589,12 +589,14 @@ def _display_patient(patient_data: dict):
         st.info("No patient data available. Upload a PDF report.")
         return
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.metric("Patient ID", patient_data.get("patient_id", "N/A"))
+        st.metric("Patient Name", patient_data.get("patient_name", "N/A"))
     with col2:
-        st.metric("Age", patient_data.get("age", "N/A"))
+        st.metric("Patient ID", patient_data.get("patient_id", "N/A"))
     with col3:
+        st.metric("Age", patient_data.get("age", "N/A"))
+    with col4:
         st.metric("Sex", str(patient_data.get("sex", "N/A")).capitalize())
 
     if patient_data.get("chief_complaint"):

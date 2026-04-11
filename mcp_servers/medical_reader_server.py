@@ -48,7 +48,7 @@ You are the MEDICAL READER AGENT for MedFlow AI.
 Extract structured clinical data from the patient medical report text below.
 
 EXTRACT THESE FIELDS (use null if not found):
-  patient_id, age, sex, chief_complaint, symptoms (list with severity),
+  patient_name, patient_id, age, sex, chief_complaint, symptoms (list with severity),
   vital_signs (BP/HR/temp/weight/height/BMI), medical_history, current_medications,
   allergies, family_history, lifestyle, risk_factors_noted
 
@@ -58,6 +58,7 @@ DOCUMENT TEXT:
 Respond with ONLY valid JSON (no markdown fences):
 {{
   "status": "success",
+  "patient_name": null,
   "patient_id": null,
   "age": null,
   "sex": null,

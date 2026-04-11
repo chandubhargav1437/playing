@@ -1,9 +1,7 @@
-2026-04-11 04:16:19,939 \u2502 INFO    \u2502 __main__ \u2502 [lab_analyzer] Starting MCP server on port 8003 (SSE transport)
-2026-04-11 04:16:19,981 \u2502 INFO    \u2502 registry.agent_registry \u2502 [Registry] \u2705 Registered: lab_analyzer | capabilities=['lab_analysis', 'reference_range_checking'] | port=8003
-2026-04-11 04:16:19,983 \u2502 INFO    \u2502 __main__ \u2502 [lab_analyzer] \u2705 Registered in SQLite registry
-INFO:     Started server process [35344]
+2026-04-11 16:14:49,375 \u2502 INFO    \u2502 __main__ \u2502 [lab_analyzer] Starting MCP server on port 8003 (SSE transport)
+2026-04-11 16:14:49,395 \u2502 INFO    \u2502 registry.agent_registry \u2502 [Registry] \u2705 Registered: lab_analyzer | capabilities=['lab_analysis', 'reference_range_checking'] | port=8003
+2026-04-11 16:14:49,397 \u2502 INFO    \u2502 __main__ \u2502 [lab_analyzer] \u2705 Registered in SQLite registry
+INFO:     Started server process [26324]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
-ERROR:    [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8003): only one usage of each socket address (protocol/network address/port) is normally permitted
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
+INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)

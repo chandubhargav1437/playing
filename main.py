@@ -97,6 +97,26 @@ def _is_port_open(host: str, port: int, timeout: float = 1.0) -> bool:
         sock.close()
 
 
+def kill_processes_on_ports(ports: List[int]) -> None:
+    """
+    Kill any existing processes listening on the given ports to prevent 
+    'Address already in use' errors (10048 on Windows).
+    """
+    import platform
+    system = platform.system()
+    for port in ports:
+        try:
+            if system == "Windows":
+                output = subprocess.check_output(f"netstat -ano | findstr :{port}", shell=True).decode()
+                for line in output.strip().split("\n"):
+                    if f":{port}" in line and "LISTENING" in line:
+                        pid = line.strip().split()[-1]
+                        subprocess.run(f"taskkill /F /PID {pid}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                subprocess.run(f"lsof -ti :{port} | xargs kill -9", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
+
 def start_agent_servers() -> None:
     """
     Launch all MCP agent servers as independent subprocesses.
@@ -105,6 +125,12 @@ def start_agent_servers() -> None:
     """
     global _procs
     python_exe = sys.executable
+
+    # Cleanup any zombie processes holding our ports
+    ports_to_kill = [spec["port"] for spec in AGENT_SERVERS]
+    logger.info(f"Cleaning up any existing processes on ports: {ports_to_kill}")
+    kill_processes_on_ports(ports_to_kill)
+    time.sleep(1.0)  # Wait a moment for the OS to release the ports
 
     for spec in AGENT_SERVERS:
         log_path = os.path.join(LOGS_DIR, f"{spec['agent_id']}.log")
@@ -189,9 +215,9 @@ async def run_analysis(input_files: Dict[str, str]) -> Dict[str, Any]:
 
     planner_url = "http://localhost:8001/sse"
     available_inputs = {
-        "pdf":   bool(input_files.get("pdf")),
-        "excel": bool(input_files.get("excel")),
-        "notes": bool(input_files.get("notes")),
+        "pdf":   input_files.get("pdf", ""),
+        "excel": input_files.get("excel", ""),
+        "notes": input_files.get("notes", ""),
     }
 
     try:
