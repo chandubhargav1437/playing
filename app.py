@@ -232,36 +232,35 @@ def main():
     </div>
     """, unsafe_allow_html=True)
 
-    # ── Sidebar ───────────────────────────────────────────────────────────────
-    with st.sidebar:
-        st.markdown("## 📁 Upload Patient Data")
-        st.markdown("Upload one or more files to begin analysis.")
+    # ── Agent Status ────────────────────────────────────────────────────────
+    st.markdown("### 🤖 Agent Status")
+    _show_agent_status()
+    st.markdown("---")
 
+    # ── Upload Section ────────────────────────────────────────────────────────
+    st.markdown("### 📁 Upload Patient Data")
+    st.markdown("Upload one or more files to begin analysis.")
+    
+    upload_col1, upload_col2, upload_col3 = st.columns(3)
+    with upload_col1:
         pdf_file   = st.file_uploader("📄 Medical Report (PDF)", type=["pdf"], key="pdf")
+    with upload_col2:
         excel_file = st.file_uploader("📊 Lab Results (Excel)", type=["xlsx", "xls"], key="excel")
+    with upload_col3:
         notes_text = st.text_area(
             "📝 Doctor's Notes (optional)", height=120, key="notes",
             placeholder="Enter clinical observations..."
         )
 
-        st.markdown("---")
+    st.markdown("<br>", unsafe_allow_html=True)
+    run_cols = st.columns([1, 2, 1])
+    with run_cols[1]:
         run_button = st.button(
             "🚀 Run MedFlow AI Analysis",
             use_container_width=True,
             type="primary",
         )
-
-        st.markdown("---")
-        st.markdown("### 🧪 Demo Scenarios")
-        st.markdown("""
-        **Scenario 1**: Normal patient → no risks
-        **Scenario 2**: Diabetic patient → risks flagged
-        **Scenario 3**: Excel only → adaptive behavior
-        """)
-
-        st.markdown("---")
-        st.markdown("### 🤖 Agent Status")
-        _show_agent_status()
+    st.markdown("---")
 
     # ── Main area ─────────────────────────────────────────────────────────────
     if not run_button:
@@ -322,17 +321,20 @@ def _show_agent_status():
         ("🚨 Risk Detector",    8004),
         ("📝 Report Generator", 8005),
     ]
+    html_status = '<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">'
     for name, port in agents:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.settimeout(0.5)
         try:
             result = sock.connect_ex(("127.0.0.1", port))
-            status = "🟢" if result == 0 else "🔴"
+            color = "#22c55e" if result == 0 else "#ef4444"
         except Exception:
-            status = "🔴"
+            color = "#ef4444"
         finally:
             sock.close()
-        st.markdown(f"{status} {name} (:{port})")
+        html_status += f'<span class="agent-pill" style="border-left: 4px solid {color};">{name} (:{port})</span>'
+    html_status += '</div>'
+    st.markdown(html_status, unsafe_allow_html=True)
 
 
 # ── Live agent logs viewer (FIX 11) ───────────────────────────────────────────
@@ -499,10 +501,7 @@ def _show_landing():
         </div>
         """, unsafe_allow_html=True)
 
-    st.info(
-        "💡 **Setup**: Run `python main.py` in a separate terminal first "
-        "to start all 5 MCP agent servers."
-    )
+
 
 
 # ── Risk display ──────────────────────────────────────────────────────────────
