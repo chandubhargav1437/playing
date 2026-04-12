@@ -1,0 +1,26 @@
+# MedFlow AI — Git line ending policy
+# Ensures shell scripts always use LF (Unix) regardless of OS
+
+# Default: convert to OS-native on checkout
+* text=auto
+
+# Shell scripts MUST stay LF — CRLF breaks bash on Linux/Railway
+*.sh text eol=lf
+
+# Dockerfile must also stay LF
+Dockerfile text eol=lf
+
+# Python — auto
+*.py text eol=auto
+
+# JSON / TOML / YAML — LF
+*.json text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary — no conversion
+*.db binary
+*.png binary
+*.jpg binary
+*.pdf binary

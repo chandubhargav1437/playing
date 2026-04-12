@@ -65,3 +65,6 @@ CLAUDE_OUTPUT/
 
 # Credentials / secrets
 open_ai_api.txt
+
+# Idempotency cache (runtime data — not needed in git)
+cache/

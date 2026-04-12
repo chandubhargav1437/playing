@@ -1,0 +1,96 @@
+version: "3.9"
+
+# MedFlow AI — Docker Compose (optional local dev shortcut)
+# This file mirrors what `python main.py` does, but in containers.
+#
+# Usage:
+#   docker-compose up --build
+#   streamlit run app.py   (from host, after containers are up)
+
+services:
+
+  planner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python mcp_servers/planner_server.py
+    ports:
+      - "8001:8001"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import httpx; httpx.get('http://localhost:8001/sse', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  medical_reader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python mcp_servers/medical_reader_server.py
+    ports:
+      - "8002:8002"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./data:/app/data:ro  # read-only access to demo data files
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import httpx; httpx.get('http://localhost:8002/sse', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  lab_analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python mcp_servers/lab_analyzer_server.py
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import httpx; httpx.get('http://localhost:8003/sse', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  risk_detector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python mcp_servers/risk_detector_server.py
+    ports:
+      - "8004:8004"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import httpx; httpx.get('http://localhost:8004/sse', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  report_generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python mcp_servers/report_generator_server.py
+    ports:
+      - "8005:8005"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import httpx; httpx.get('http://localhost:8005/sse', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  default:
+    name: medflow_network

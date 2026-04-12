@@ -1,0 +1,58 @@
+PATIENT MEDICAL REPORT
+
+Patient ID: MF-2024-0472
+Name: John Doe
+Age: 52 years
+Sex: Male
+Date of Visit: 2024-05-15
+
+Chief Complaint
+===============
+Patient presents with frequent urination, increased thirst, and persistent fatigue over the last 3 months. Also complains of occasional blurred vision.
+
+Symptoms
+========
+- Frequent urination (Moderate, 3 months)
+- Persistent fatigue (Severe, 2 months)
+- Blurred vision (Mild, 1 month)
+
+Vital Signs
+===========
+- Blood Pressure: 145/90 mmHg
+- Heart Rate: 82 bpm
+- Temperature: 98.6 F
+- Weight: 215 lbs
+- Height: 5'10"
+- BMI: 30.8 kg/m2
+
+Medical History
+===============
+- Type 2 Diabetes Mellitus (Diagnosed 2018)
+- Hypertension (Diagnosed 2020)
+- Hyperlipidemia
+
+Current Medications
+===================
+- Metformin 1000mg twice daily
+- Lisinopril 10mg daily
+- Atorvastatin 20mg daily
+
+Allergies
+=========
+- Penicillin (Mild rash)
+
+Family History
+==============
+- Father: Type 2 Diabetes, Myocardial Infarction at age 65
+- Mother: Hypertension, Osteoarthritis
+
+Lifestyle
+=========
+- Smoking: Former smoker (quit 5 years ago)
+- Alcohol: Occasional (1-2 drinks per week)
+- Exercise: Sedentary (less than 30 mins per week)
+- Diet: High in carbohydrates and processed foods
+
+Notes & Risk Factors
+====================
+The patient's uncontrolled diet and sedentary lifestyle are significant risk factors for worsening diabetes and cardiovascular complications. The symptoms strongly suggest uncontrolled blood glucose levels.
