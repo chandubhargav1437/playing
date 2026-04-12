@@ -1,15 +1,16 @@
-# Environment variables
+# Environment variables — DO NOT COMMIT
 .env
 .env.*
-! .env.example
+!.env.example
 
-# Python
+# Python cache
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-env/
+
+# Build artifacts
 build/
 develop-eggs/
 dist/
@@ -33,5 +34,34 @@ ENV/
 env.bak/
 venv.bak/
 
-# Streamlit
-.streamlit/
+# Streamlit cache (but NOT config.toml — that's needed)
+.streamlit/secrets.toml
+
+# SQLite databases (runtime-generated, ephemeral)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs (runtime-generated)
+logs/
+*.log
+
+# Test cache
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dev-only scripts (not for production)
+_patch_css.py
+CLAUDE_OUTPUT/
+
+# Credentials / secrets
+open_ai_api.txt
