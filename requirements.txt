@@ -27,3 +27,17 @@ python-dotenv>=1.0.0
 # ── REMOVED (replaced by A2A + MCP) ──────────────────────────────────────────
 # langgraph           ← replaced by core/task_dag.py + a2a/orchestrator.py
 # langchain-core      ← no longer needed for graph state
+
+pytesseract>=0.3.10
+pdf2image>=1.17.0
+Pillow>=10.0.0
+plotly>=5.20.0
+
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+
+aiofiles>=23.2.1
+
+pytesseract>=0.3.10
+pdf2image>=1.16.3
+Pillow>=10.0.0

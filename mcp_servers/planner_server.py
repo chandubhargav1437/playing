@@ -141,7 +141,7 @@ async def _register_with_registry() -> None:
             capabilities=CAPABILITIES,
             port=PORT,
         )
-        logger.info(f"[{AGENT_ID}] ✅ Registered in SQLite registry")
+        logger.info(f"[{AGENT_ID}] Registered in SQLite registry")
     except Exception as exc:
         logger.error(f"[{AGENT_ID}] Registry registration failed: {exc}")
 
@@ -155,7 +155,7 @@ async def heartbeat_loop() -> None:
         try:
             from registry.agent_registry import agent_registry
             agent_registry.heartbeat(AGENT_ID)
-            logger.debug(f"[{AGENT_ID}] 💓 Heartbeat sent")
+            logger.debug(f"[{AGENT_ID}] Heartbeat sent")
         except Exception:
             pass
         await asyncio.sleep(30)

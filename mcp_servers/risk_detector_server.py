@@ -201,7 +201,7 @@ async def _register_with_registry() -> None:
     try:
         from registry.agent_registry import agent_registry
         agent_registry.register(agent_id=AGENT_ID, capabilities=CAPABILITIES, port=PORT)
-        logger.info(f"[{AGENT_ID}] ✅ Registered in SQLite registry")
+        logger.info(f"[{AGENT_ID}] Registered in SQLite registry")
     except Exception as exc:
         logger.error(f"[{AGENT_ID}] Registry registration failed: {exc}")
 

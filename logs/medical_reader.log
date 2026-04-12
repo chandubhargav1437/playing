@@ -1,40 +1,450 @@
-2026-04-11 18:48:50,251 \u2502 INFO    \u2502 __main__ \u2502 [medical_reader] Starting MCP server on port 8002 (SSE transport)
-2026-04-11 18:48:50,290 \u2502 INFO    \u2502 registry.agent_registry \u2502 [Registry] \u2705 Registered: medical_reader | capabilities=['pdf_extraction', 'patient_data_extraction'] | port=8002
-2026-04-11 18:48:50,290 \u2502 INFO    \u2502 __main__ \u2502 [medical_reader] \u2705 Registered in SQLite registry
-INFO:     Started server process [34232]
+2026-04-12 11:27:17,962 \u2502 INFO    \u2502 __main__ \u2502 [medical_reader] Starting MCP server on port 8002 (SSE transport)
+2026-04-12 11:27:17,980 \u2502 INFO    \u2502 registry.agent_registry \u2502 [Registry] \u2705 Registered: medical_reader | capabilities=['pdf_extraction', 'patient_data_extraction'] | port=8002
+2026-04-12 11:27:17,980 \u2502 INFO    \u2502 __main__ \u2502 [medical_reader] Registered in SQLite registry
+INFO:     Started server process [16916]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
-INFO:     127.0.0.1:56176 - "GET /sse HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56178 - "POST /messages/?session_id=d308aa6a2b1043a6a804f36fe16f4b79 HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:56178 - "POST /messages/?session_id=d308aa6a2b1043a6a804f36fe16f4b79 HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:56178 - "POST /messages/?session_id=d308aa6a2b1043a6a804f36fe16f4b79 HTTP/1.1" 202 Accepted
-2026-04-11 18:49:48,959 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
-2026-04-11 18:49:48,993 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 1458 chars from 1 pages
-2026-04-11 18:49:48,993 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 1458 chars from PDF
-2026-04-11 18:49:57,151 \u2502 INFO    \u2502 mcp_servers.llm_factory \u2502 [LLM] Using Google Gemini model: gemini-2.5-flash-lite
-2026-04-11 18:49:57,198 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
-2026-04-11 18:49:58,224 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
-2026-04-11 18:49:58,225 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 1.9978657185853819 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 1.947771985s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.5-flash-lite', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '1s'}]}}.
-2026-04-11 18:50:00,399 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
-2026-04-11 18:50:00,402 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 2.0180260307001516 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 59.576738075s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '59s'}]}}.
-2026-04-11 18:50:03,266 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
-2026-04-11 18:50:03,267 \u2502 ERROR   \u2502 __main__ \u2502 [MedicalReader] LLM failed: ChatGoogleGenerativeAIError: Error calling model 'gemini-2.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 56.732166592s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '56s'}]}}
-INFO:     127.0.0.1:56182 - "POST /messages/?session_id=d308aa6a2b1043a6a804f36fe16f4b79 HTTP/1.1" 202 Accepted
-2026-04-11 18:50:03,549 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
-INFO:     127.0.0.1:49699 - "GET /sse HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49701 - "POST /messages/?session_id=5d1d627635e94f87b7f4baf9e2bc579e HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:49701 - "POST /messages/?session_id=5d1d627635e94f87b7f4baf9e2bc579e HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:49701 - "POST /messages/?session_id=5d1d627635e94f87b7f4baf9e2bc579e HTTP/1.1" 202 Accepted
-2026-04-11 18:58:54,310 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
-2026-04-11 18:58:54,330 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 1458 chars from 1 pages
-2026-04-11 18:58:54,331 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 1458 chars from PDF
-2026-04-11 18:58:54,331 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
-2026-04-11 18:58:55,069 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
-2026-04-11 18:58:55,069 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 1.8542682272047666 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 5.056673101s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '5s'}]}}.
-2026-04-11 18:58:57,106 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
-2026-04-11 18:58:57,108 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 2.5964416976775984 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 2.866010405s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '2s'}]}}.
-2026-04-11 18:58:59,933 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
-2026-04-11 18:58:59,935 \u2502 ERROR   \u2502 __main__ \u2502 [MedicalReader] LLM failed: ChatGoogleGenerativeAIError: Error calling model 'gemini-2.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 85.924268ms.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '0s'}]}}
-INFO:     127.0.0.1:49705 - "POST /messages/?session_id=5d1d627635e94f87b7f4baf9e2bc579e HTTP/1.1" 202 Accepted
-2026-04-11 18:59:00,209 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:62188 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61411 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61427 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61446 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61469 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61484 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61497 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50508 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50521 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50537 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50551 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50578 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65408 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65411 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65415 - "POST /messages/?session_id=13e03dcfdcfa48bea0a4849459d51a61 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:65415 - "POST /messages/?session_id=13e03dcfdcfa48bea0a4849459d51a61 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:65415 - "POST /messages/?session_id=13e03dcfdcfa48bea0a4849459d51a61 HTTP/1.1" 202 Accepted
+2026-04-12 11:29:38,231 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-12 11:29:38,251 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 1458 chars from 1 pages via PyPDF2
+2026-04-12 11:29:38,251 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 1458 chars from PDF via pypdf
+2026-04-12 11:29:49,013 \u2502 INFO    \u2502 mcp_servers.llm_factory \u2502 [LLM] Using Google Gemini model: gemini-2.5-flash-lite
+2026-04-12 11:29:49,087 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-12 11:29:51,572 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-04-12 11:29:51,574 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extraction complete — confidence=95%, symptoms=3
+INFO:     127.0.0.1:62543 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62552 - "POST /messages/?session_id=13e03dcfdcfa48bea0a4849459d51a61 HTTP/1.1" 202 Accepted
+2026-04-12 11:29:51,851 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:53524 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60745 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62714 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53905 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53917 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63908 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61113 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61124 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61136 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60931 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50376 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57653 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54867 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59439 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61898 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61908 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61923 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61937 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55020 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55033 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55047 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55058 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55077 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55088 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55100 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54167 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54189 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52951 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61994 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54283 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55282 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63254 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61624 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55619 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49391 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62326 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62340 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58503 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58520 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58536 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56601 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62071 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50251 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50267 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50310 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55284 - "POST /messages/?session_id=32c0c431d2d64b2c8df9289a7c346e58 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:55284 - "POST /messages/?session_id=32c0c431d2d64b2c8df9289a7c346e58 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:55284 - "POST /messages/?session_id=32c0c431d2d64b2c8df9289a7c346e58 HTTP/1.1" 202 Accepted
+2026-04-12 11:38:26,849 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-12 11:38:26,977 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 893 chars from 1 pages via PyPDF2
+2026-04-12 11:38:26,980 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 893 chars from PDF via pypdf
+2026-04-12 11:38:27,013 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-12 11:38:29,882 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-04-12 11:38:29,893 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extraction complete — confidence=100%, symptoms=3
+INFO:     127.0.0.1:58436 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55284 - "POST /messages/?session_id=32c0c431d2d64b2c8df9289a7c346e58 HTTP/1.1" 202 Accepted
+2026-04-12 11:38:29,932 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:55696 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60073 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51315 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51331 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52768 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62197 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60232 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52384 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54001 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54015 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52642 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62770 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53694 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60382 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64158 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53509 - "POST /messages/?session_id=8cee670aed0a4db7bd255c9d79c2086d HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:53509 - "POST /messages/?session_id=8cee670aed0a4db7bd255c9d79c2086d HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:53509 - "POST /messages/?session_id=8cee670aed0a4db7bd255c9d79c2086d HTTP/1.1" 202 Accepted
+2026-04-12 11:41:19,480 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-12 11:41:19,517 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 791 chars from 1 pages via PyPDF2
+2026-04-12 11:41:19,517 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 791 chars from PDF via pypdf
+2026-04-12 11:41:19,536 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-12 11:41:21,850 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-04-12 11:41:21,861 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extraction complete — confidence=100%, symptoms=4
+INFO:     127.0.0.1:53509 - "POST /messages/?session_id=8cee670aed0a4db7bd255c9d79c2086d HTTP/1.1" 202 Accepted
+2026-04-12 11:41:21,881 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:53519 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56983 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58343 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61816 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51197 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53166 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53178 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54686 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57181 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54608 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54621 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54631 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60702 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57220 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57231 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53695 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49682 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49679 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54538 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53132 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51645 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51658 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51668 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51688 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51700 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57159 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51706 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51719 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51734 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58495 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58507 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58518 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58529 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58541 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64190 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64203 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64231 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59909 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59914 - "POST /messages/?session_id=bd80e85bce944feebf90104ca97af230 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:59914 - "POST /messages/?session_id=bd80e85bce944feebf90104ca97af230 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:59914 - "POST /messages/?session_id=bd80e85bce944feebf90104ca97af230 HTTP/1.1" 202 Accepted
+2026-04-12 11:48:27,471 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-12 11:48:27,541 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 1075 chars from 2 pages via PyPDF2
+2026-04-12 11:48:27,542 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 1076 chars from PDF via pypdf
+2026-04-12 11:48:27,559 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-12 11:48:29,740 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-04-12 11:48:29,743 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extraction complete — confidence=90%, symptoms=0
+INFO:     127.0.0.1:59916 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59914 - "POST /messages/?session_id=bd80e85bce944feebf90104ca97af230 HTTP/1.1" 202 Accepted
+2026-04-12 11:48:29,763 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:59951 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59962 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61666 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65058 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56996 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57008 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62187 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62204 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55366 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61322 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61334 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51548 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51559 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59688 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59700 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57057 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57070 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57083 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54548 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54396 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53501 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59683 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50890 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50902 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50919 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53188 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54308 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51809 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51820 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51814 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52729 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65037 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50594 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50598 - "POST /messages/?session_id=8a3d60af061a4a34ac523acefd1d3c57 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:50598 - "POST /messages/?session_id=8a3d60af061a4a34ac523acefd1d3c57 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:50598 - "POST /messages/?session_id=8a3d60af061a4a34ac523acefd1d3c57 HTTP/1.1" 202 Accepted
+2026-04-12 11:54:42,996 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-12 11:54:43,027 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 791 chars from 1 pages via PyPDF2
+2026-04-12 11:54:43,027 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 791 chars from PDF via pypdf
+2026-04-12 11:54:43,042 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-12 11:54:43,621 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-12 11:54:43,636 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 1.1812271631954885 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 14.461488877s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.5-flash-lite', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '14s'}]}}.
+2026-04-12 11:54:45,053 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-12 11:54:45,055 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 2.360058990673944 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 13.028297763s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '13s'}]}}.
+2026-04-12 11:54:47,653 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-12 11:54:47,658 \u2502 ERROR   \u2502 __main__ \u2502 [MedicalReader] LLM failed: ChatGoogleGenerativeAIError: Error calling model 'gemini-2.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 10.425346308s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '10s'}]}}
+INFO:     127.0.0.1:50607 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50598 - "POST /messages/?session_id=8a3d60af061a4a34ac523acefd1d3c57 HTTP/1.1" 202 Accepted
+2026-04-12 11:54:47,680 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:50629 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50640 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50661 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63635 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59690 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59718 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59736 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58867 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58889 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58904 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52644 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61542 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61557 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53508 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53521 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53543 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53581 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53591 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53593 - "POST /messages/?session_id=dfeda51a17054a26953a593d4d9ca4a1 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:53593 - "POST /messages/?session_id=dfeda51a17054a26953a593d4d9ca4a1 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:53593 - "POST /messages/?session_id=dfeda51a17054a26953a593d4d9ca4a1 HTTP/1.1" 202 Accepted
+2026-04-12 11:58:30,750 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-12 11:58:32,680 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 14617 chars from 10 pages via PyPDF2
+2026-04-12 11:58:32,680 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 14618 chars from PDF via pypdf
+2026-04-12 11:58:32,680 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-12 11:58:33,409 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-12 11:58:33,409 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 1.8310189414930735 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 24.778998762s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '24s'}]}}.
+2026-04-12 11:58:35,473 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-12 11:58:35,473 \u2502 INFO    \u2502 google_genai._api_client \u2502 Retrying google.genai._api_client.BaseApiClient._request_once in 2.3393073740213826 seconds as it raised ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 22.598840588s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.5-flash-lite', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}.
+2026-04-12 11:58:38,124 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-12 11:58:38,587 \u2502 ERROR   \u2502 __main__ \u2502 [MedicalReader] LLM failed: ChatGoogleGenerativeAIError: Error calling model 'gemini-2.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash-lite\nPlease retry in 19.950070063s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash-lite'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '19s'}]}}
+INFO:     127.0.0.1:65184 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65189 - "POST /messages/?session_id=dfeda51a17054a26953a593d4d9ca4a1 HTTP/1.1" 202 Accepted
+2026-04-12 11:58:38,867 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:65215 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65227 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65237 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65249 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65267 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62494 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54174 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54719 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59893 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64151 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57295 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57116 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62944 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64590 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64602 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64617 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64631 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64642 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58301 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58318 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58335 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60523 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60533 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65471 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65481 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65493 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65513 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65523 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65533 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49160 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49172 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49193 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55536 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55548 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55558 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55571 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55582 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55606 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55617 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55627 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60489 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60845 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60856 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60868 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60879 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60891 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60905 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60923 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50120 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60052 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56435 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60864 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63718 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65216 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65228 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65239 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65253 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50494 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50511 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50522 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50536 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50552 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60570 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60589 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60601 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64376 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64388 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60791 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62667 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62683 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49725 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49737 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64165 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49310 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49328 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49674 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62015 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63000 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63013 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63026 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63043 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63055 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63067 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63081 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63091 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63109 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63120 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63130 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63146 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63158 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63168 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63189 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63202 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63216 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63227 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63240 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63256 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63266 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62331 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62346 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62357 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62367 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58204 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58215 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58225 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58241 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58258 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58272 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58288 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58300 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58310 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58320 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58339 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58350 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58361 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58372 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52275 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52289 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52302 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52315 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52325 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63902 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54793 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50986 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58281 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56634 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56647 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61651 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61665 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61680 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61691 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61701 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55910 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52119 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52143 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50711 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52367 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52381 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49675 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62825 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62841 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62852 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62863 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54881 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51380 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58469 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60556 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50074 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55169 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63060 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51591 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55350 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64148 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50744 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50754 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64114 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50703 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52818 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52830 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57712 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55152 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63900 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60136 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64449 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52267 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59268 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59788 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52097 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52110 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64280 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64291 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60337 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58127 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58142 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58153 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64253 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56177 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61340 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63163 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54000 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56388 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64103 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64120 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64145 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64147 - "POST /messages/?session_id=dc6e119b7fc34c57baf433c88757a3e2 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:64147 - "POST /messages/?session_id=dc6e119b7fc34c57baf433c88757a3e2 HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:64147 - "POST /messages/?session_id=dc6e119b7fc34c57baf433c88757a3e2 HTTP/1.1" 202 Accepted
+2026-04-12 12:34:01,109 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type CallToolRequest
+2026-04-12 12:34:01,282 \u2502 INFO    \u2502 mcp_servers.shared_tools \u2502 PDF extracted: 2628 chars from 2 pages via PyPDF2
+2026-04-12 12:34:01,282 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extracted 2628 chars from PDF via pypdf
+2026-04-12 12:34:01,419 \u2502 INFO    \u2502 google_genai.models \u2502 AFC is enabled with max remote calls: 10.
+2026-04-12 12:34:03,458 \u2502 INFO    \u2502 httpx \u2502 HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-04-12 12:34:03,515 \u2502 INFO    \u2502 __main__ \u2502 [MedicalReader] Extraction complete — confidence=90%, symptoms=2
+INFO:     127.0.0.1:64147 - "POST /messages/?session_id=dc6e119b7fc34c57baf433c88757a3e2 HTTP/1.1" 202 Accepted
+2026-04-12 12:34:03,571 \u2502 INFO    \u2502 mcp.server.lowlevel.server \u2502 Processing request of type ListToolsRequest
+INFO:     127.0.0.1:64159 - "GET /health HTTP/1.1" 200 OK

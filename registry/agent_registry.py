@@ -375,11 +375,19 @@ def create_registry_app() -> Starlette:
     async def health(request: Request) -> JSONResponse:
         return JSONResponse({"status": "ok", "service": "registry", "port": 8000})
 
+    # NEW: Supervisor Status Route 
+    async def supervisor_status(request: Request) -> JSONResponse:
+        import main
+        if not getattr(main, "_supervisor", None):
+            return JSONResponse({"error": "Supervisor not running"}, status_code=503)
+        return JSONResponse({"agents": main._supervisor.get_status()})
+
     app = Starlette(routes=[
         Route("/registry/heartbeat", registry_heartbeat, methods=["POST"]),
         Route("/registry/register",  registry_register,  methods=["POST"]),
         Route("/registry/agents",    registry_list_agents, methods=["GET"]),
         Route("/health",             health,             methods=["GET"]),
+        Route("/supervisor/status",  supervisor_status,  methods=["GET"]), # Integrated from spec
     ])
     return app
 

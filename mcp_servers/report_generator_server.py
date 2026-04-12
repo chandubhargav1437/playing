@@ -49,7 +49,7 @@ Synthesise ALL agent outputs into a clear, professional clinical summary report.
 REPORT STRUCTURE:
   1. Patient Overview      (demographics, chief complaint)
   2. Clinical Findings     (symptoms, vitals)
-  3. Laboratory Results    (abnormal values highlighted with ⚠️)
+  3. Laboratory Results    (abnormal values marked [CRITICAL] or [ABNORMAL])
   4. Risk Assessment       (each risk with confidence score and explanation)
   5. Recommendations       (specific, actionable next steps)
   6. Data Limitations      (missing data or quality issues)
@@ -57,7 +57,7 @@ REPORT STRUCTURE:
 WRITING RULES:
   - Write for physicians; use appropriate medical terminology
   - Be concise but complete
-  - Mark critical findings with ⚠️
+  - Mark critical findings with [CRITICAL]
   - Include confidence scores next to each risk
   - Make all recommendations specific and actionable
 
@@ -93,12 +93,12 @@ def _fallback_report(
     if lab_results.get("status") == "success":
         for item in lab_results.get("critical", []):
             lines.append(
-                f"- ⚠️ **CRITICAL** — {item['test']}: {item['value']} "
+                f"- **[CRITICAL]** {item['test']}: {item['value']} "
                 f"{item.get('unit', '')} (range: {item.get('normal_range', '?')})"
             )
         for item in lab_results.get("abnormal", []):
             lines.append(
-                f"- 🟡 {item['test']}: {item['value']} {item.get('unit', '')} "
+                f"- **[ABNORMAL]** {item['test']}: {item['value']} {item.get('unit', '')} "
                 f"({item['status']}, range: {item.get('normal_range', '?')})"
             )
     else:
@@ -115,7 +115,7 @@ def _fallback_report(
         lines.append("*No significant risks detected.*")
 
     if warnings:
-        lines.append("\n## ⚠️ Data Limitations")
+        lines.append("\n## Data Limitations")
         for w in warnings:
             lines.append(f"- {w}")
 
@@ -177,7 +177,7 @@ async def _register_with_registry() -> None:
     try:
         from registry.agent_registry import agent_registry
         agent_registry.register(agent_id=AGENT_ID, capabilities=CAPABILITIES, port=PORT)
-        logger.info(f"[{AGENT_ID}] ✅ Registered in SQLite registry")
+        logger.info(f"[{AGENT_ID}] Registered in SQLite registry")
     except Exception as exc:
         logger.error(f"[{AGENT_ID}] Registry registration failed: {exc}")
 

@@ -15,6 +15,9 @@ from typing import Any, Dict
 
 import pandas as pd
 from pypdf import PdfReader
+import io
+import pytesseract
+import pdf2image
 
 logger = logging.getLogger(__name__)
 
@@ -23,13 +26,14 @@ logger = logging.getLogger(__name__)
 # TOOL 1: PDF TEXT EXTRACTOR
 # =============================================================================
 
-def extract_pdf_text(file_path: str) -> str:
+def extract_pdf_text(pdf_bytes: bytes) -> dict:
     """
-    Extract all text from a PDF file.
-    Returns raw text string or an [ERROR] prefixed string on failure.
+    Extract all text from a PDF file using a Two-Stage OCR fallback.
+    Returns structured dict with success status, method, and confidence.
     """
     try:
-        reader = PdfReader(file_path)
+        pdf_file_obj = io.BytesIO(pdf_bytes)
+        reader = PdfReader(pdf_file_obj)
         pages = []
         for page in reader.pages:
             page_text = page.extract_text()
@@ -37,18 +41,78 @@ def extract_pdf_text(file_path: str) -> str:
                 pages.append(page_text)
 
         full_text = "\n".join(pages)
+        char_count = len(full_text.strip())
 
-        if not full_text.strip():
-            return "[ERROR] PDF was read but contained no extractable text."
+        # STAGE 1: Standard PyPDF2 extraction
+        if char_count >= 150:
+            logger.info(f"PDF extracted: {char_count} chars from {len(reader.pages)} pages via PyPDF2")
+            return {
+                "success": True,
+                "text": full_text,
+                "extraction_method": "pypdf",
+                "page_count": len(reader.pages),
+                "char_count": char_count,
+                "ocr_confidence": None
+            }
 
-        logger.info(
-            f"PDF extracted: {len(full_text)} chars from {len(reader.pages)} pages"
-        )
-        return full_text
+        # STAGE 2: OCR Fallback
+        logger.warning(f"Extracted only {char_count} chars via PyPDF2. Attempting OCR fallback...")
+        pdf_file_obj.seek(0)
+        images = pdf2image.convert_from_bytes(pdf_bytes, dpi=300)
+        
+        ocr_text = []
+        confidences = []
+        
+        for i, image in enumerate(images):
+            data = pytesseract.image_to_data(image, output_type=pytesseract.Output.DICT)
+            page_strings = []
+            
+            for j in range(len(data['text'])):
+                word = data['text'][j]
+                conf = data['conf'][j]
+                if int(conf) >= 0 and word.strip():
+                    page_strings.append(word)
+                    confidences.append(int(conf))
+                    
+            if page_strings:
+                ocr_text.append(f"\n\n--- Page {i+1} ---\n\n" + " ".join(page_strings))
+
+        final_ocr_text = "".join(ocr_text)
+        ocr_char_count = len(final_ocr_text.strip())
+        avg_confidence = float(sum(confidences) / len(confidences)) if confidences else 0.0
+
+        if ocr_char_count < 50:
+            logger.error("OCR extraction failed (too few chars found).")
+            return {
+                "success": False,
+                "error": "UNREADABLE_PDF",
+                "error_detail": "Document appears to be a non-text image or corrupted. Provide a text-based PDF or higher resolution scan.",
+                "extraction_method": "ocr_failed",
+                "page_count": len(images),
+                "ocr_confidence": avg_confidence
+            }
+
+        logger.info(f"OCR extracted: {ocr_char_count} chars spanning {len(images)} pages.")
+        return {
+            "success": True,
+            "text": final_ocr_text,
+            "extraction_method": "ocr",
+            "page_count": len(images),
+            "char_count": ocr_char_count,
+            "ocr_confidence": avg_confidence,
+            "warning": "OCR extraction — verify critical values manually"
+        }
 
     except Exception as e:
-        logger.error(f"PDF extraction failed: {e}")
-        return f"[ERROR] Failed to read PDF: {str(e)}"
+        logger.error(f"PDF extraction failed completely: {e}")
+        return {
+            "success": False,
+            "error": "FATAL_EXTRACTION_ERROR",
+            "error_detail": str(e),
+            "extraction_method": "failed",
+            "page_count": 0,
+            "ocr_confidence": 0.0
+        }
 
 
 # =============================================================================

@@ -34,6 +34,13 @@ class TaskNode(BaseModel):
     retry_policy: Dict[str, Any] = Field(
         default_factory=lambda: {"max_retries": 2, "backoff_seconds": 5}
     )
+    status: str = "pending"
+    error: Optional[str] = None
+    
+    # Telemetry and Timing
+    started_at: Optional[float] = None
+    completed_at: Optional[float] = None
+    duration_seconds: Optional[float] = None
 
 
 # ── DAG model ─────────────────────────────────────────────────────────────────

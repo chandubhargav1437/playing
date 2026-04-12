@@ -108,14 +108,24 @@ def extract_patient_data(pdf_path: str) -> str:
         _latest_patient_data = result
         return json.dumps(result)
 
-    raw_text = extract_pdf_text(pdf_path)
+    with open(pdf_path, 'rb') as file:
+        pdf_bytes = file.read()
 
-    if raw_text.startswith("[ERROR]"):
-        result = {"status": "error", "reason": raw_text}
+    extraction_result = extract_pdf_text(pdf_bytes)
+
+    if not extraction_result.get("success"):
+        result = {
+            "status": "error", 
+            "reason": extraction_result.get("error_detail", "Unknown extraction error"),
+            "extraction_method": extraction_result.get("extraction_method")
+        }
         _latest_patient_data = result
         return json.dumps(result)
 
-    logger.info(f"[MedicalReader] Extracted {len(raw_text)} chars from PDF")
+    raw_text = extraction_result.get("text", "")
+    extraction_method = extraction_result.get("extraction_method")
+    
+    logger.info(f"[MedicalReader] Extracted {len(raw_text)} chars from PDF via {extraction_method}")
 
     prompt = MEDICAL_READER_PROMPT.format(document_text=raw_text[:8000])
 
@@ -127,6 +137,10 @@ def extract_patient_data(pdf_path: str) -> str:
             content = "\n".join(lines)
         patient_data = json.loads(content)
         patient_data["status"] = "success"
+        patient_data["extraction_method"] = extraction_method
+
+        if extraction_method == "ocr":
+            patient_data["warning"] = extraction_result.get("warning", "OCR extraction — verify critical values manually")
 
         confidence = patient_data.get("extraction_confidence", 0.0)
         logger.info(
@@ -140,6 +154,7 @@ def extract_patient_data(pdf_path: str) -> str:
             "status": "error",
             "reason": str(e),
             "raw_text_preview": raw_text[:400],
+            "extraction_method": extraction_method
         }
 
     _latest_patient_data = patient_data
@@ -160,7 +175,7 @@ async def _register_with_registry() -> None:
     try:
         from registry.agent_registry import agent_registry
         agent_registry.register(agent_id=AGENT_ID, capabilities=CAPABILITIES, port=PORT)
-        logger.info(f"[{AGENT_ID}] ✅ Registered in SQLite registry")
+        logger.info(f"[{AGENT_ID}] Registered in SQLite registry")
     except Exception as exc:
         logger.error(f"[{AGENT_ID}] Registry registration failed: {exc}")
 

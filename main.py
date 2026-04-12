@@ -77,141 +77,54 @@ AGENT_SERVERS: List[Dict[str, Any]] = [
 
 # ── Process management ────────────────────────────────────────────────────────
 
-_procs: List[subprocess.Popen] = []
-
-# ── Log directory ─────────────────────────────────────────────────────────────
+_supervisor = None
 LOGS_DIR = os.path.join(PROJECT_ROOT, "logs")
 os.makedirs(LOGS_DIR, exist_ok=True)
+os.environ["LOGS_DIR"] = LOGS_DIR
 
-
-def _is_port_open(host: str, port: int, timeout: float = 1.0) -> bool:
-    """TCP socket check — True if a server is accepting connections on the port."""
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.settimeout(timeout)
-    try:
-        result = sock.connect_ex((host, port))
-        return result == 0
-    except Exception:
-        return False
-    finally:
-        sock.close()
-
-
-def kill_processes_on_ports(ports: List[int]) -> None:
-    """
-    Kill any existing processes listening on the given ports to prevent 
-    'Address already in use' errors (10048 on Windows).
-    """
-    import platform
-    system = platform.system()
-    for port in ports:
-        try:
-            if system == "Windows":
-                output = subprocess.check_output(f"netstat -ano | findstr :{port}", shell=True).decode()
-                for line in output.strip().split("\n"):
-                    if f":{port}" in line and "LISTENING" in line:
-                        pid = line.strip().split()[-1]
-                        subprocess.run(f"taskkill /F /PID {pid}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            else:
-                subprocess.run(f"lsof -ti :{port} | xargs kill -9", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except Exception:
-            pass
-
-def start_agent_servers() -> None:
-    """
-    Launch all MCP agent servers as independent subprocesses.
-    stdout/stderr are written to logs/<agent_id>.log to prevent
-    pipe buffer blocking (a classic subprocess gotcha).
-    """
-    global _procs
+def _launch_agent_script(script_path: str, agent_id: str):
+    """Wrapper function bound to multiprocessing Process to execute the Python script natively."""
     python_exe = sys.executable
-
-    # Cleanup any zombie processes holding our ports
-    ports_to_kill = [spec["port"] for spec in AGENT_SERVERS]
-    logger.info(f"Cleaning up any existing processes on ports: {ports_to_kill}")
-    kill_processes_on_ports(ports_to_kill)
-    time.sleep(1.0)  # Wait a moment for the OS to release the ports
-
-    for spec in AGENT_SERVERS:
-        log_path = os.path.join(LOGS_DIR, f"{spec['agent_id']}.log")
-        log_file = open(log_path, "w", buffering=1)  # line-buffered
-        logger.info(
-            f"Launching [{spec['agent_id']}] → port {spec['port']}  "
-            f"(log: logs/{spec['agent_id']}.log)"
-        )
-        proc = subprocess.Popen(
-            [python_exe, spec["script"]],
-            cwd=PROJECT_ROOT,
-            stdout=log_file,
-            stderr=log_file,
-        )
-        _procs.append(proc)
-
-    logger.info(f"All {len(_procs)} agent servers launched.")
+    log_path = os.path.join(LOGS_DIR, f"{agent_id}.log")
+    with open(log_path, "w", buffering=1) as log_file:
+        subprocess.run([python_exe, script_path], cwd=PROJECT_ROOT, stdout=log_file, stderr=log_file)
 
 
-def stop_agent_servers() -> None:
-    """Terminate all running agent subprocesses."""
-    for proc in _procs:
-        try:
-            proc.terminate()
-        except Exception:
-            pass
-    _procs.clear()
-    logger.info("All agent servers stopped.")
+# ── Core API ──────────────────────────────────────────────────────────────
 
-
-def wait_for_agents(timeout: float = 90.0, poll_interval: float = 3.0) -> bool:
-    """
-    Poll each agent port via TCP socket until all are accepting connections,
-    or until timeout is reached.
-
-    TCP socket check avoids the httpx SSE streaming hang (httpx.get() on an
-    SSE endpoint waits forever for a complete response body).
-
-    NOTE: Agents self-register into the SQLite registry.db on startup.
-    No need to manually populate the registry here.
-    """
-    deadline = time.time() + timeout
-    pending = {spec["agent_id"]: spec["port"] for spec in AGENT_SERVERS}
-
-    logger.info(f"Waiting for {len(pending)} agents to become ready (timeout={timeout}s)...")
-
-    while pending and time.time() < deadline:
-        for agent_id in list(pending.keys()):
-            port = pending[agent_id]
-            if _is_port_open("127.0.0.1", port):
-                logger.info(f"[{agent_id}] ✅ Ready on port {port}")
-                pending.pop(agent_id)
-
-        if pending:
-            time.sleep(poll_interval)
-
-    if pending:
-        logger.warning(
-            f"Timed out waiting for agents: {list(pending.keys())}. "
-            f"Check logs/ directory for startup errors."
-        )
-        return False
-    return True
-
-
-# ── Core async analysis pipeline ──────────────────────────────────────────────
+async def start_supervisor() -> None:
+    """Bootstrap the Python Supervisor and loop the daemon state checker."""
+    global _supervisor
+    from core.supervisor import AgentSupervisor, AgentConfig
+    import multiprocessing as mp
+    import functools
+    
+    mp.set_start_method('spawn', force=True)
+    
+    configs = [
+        AgentConfig(
+            agent_id=spec["agent_id"],
+            agent_type="mcp_server",
+            launcher_fn=functools.partial(_launch_agent_script, spec["script"], spec["agent_id"]),
+            port=spec["port"],
+        ) for spec in AGENT_SERVERS
+    ]
+    
+    _supervisor = AgentSupervisor(configs)
+    await _supervisor.start_all()
+    asyncio.create_task(_supervisor.monitor_loop())
 
 async def run_analysis(input_files: Dict[str, str]) -> Dict[str, Any]:
-    """
-    Full async pipeline:
-      1. Call Planner MCP server → generate capability-based Task DAG
-      2. Pass DAG to Orchestrator → executes tasks via MCP/SSE
-      3. Return structured result dict (Streamlit-compatible)
-
-    The SQLite registry is shared across processes — agents self-register
-    on startup, so no manual seeding is required.
-    """
     from mcp import ClientSession
     from mcp.client.sse import sse_client
     from core.task_dag import build_dag_from_llm_response, build_fallback_dag, TaskDAG
     from a2a.orchestrator import Orchestrator
+    from core.idempotency import idempotency_engine
+
+    cached_result = idempotency_engine.get_cached_result(input_files)
+    if cached_result:
+        # Prevent double-fire mapping cached state identical
+        return cached_result
 
     planner_url = "http://localhost:8001/sse"
     available_inputs = {
@@ -225,36 +138,25 @@ async def run_analysis(input_files: Dict[str, str]) -> Dict[str, Any]:
         async with sse_client(planner_url) as (r, w):
             async with ClientSession(r, w) as session:
                 await session.initialize()
-                result = await session.call_tool(
-                    "generate_task_dag",
-                    {"available_inputs": available_inputs},
-                )
+                result = await session.call_tool("generate_task_dag", {"available_inputs": available_inputs})
                 raw_text = result.content[0].text if result.content else "{}"
                 dag_raw = json.loads(raw_text)
 
-        # dag_raw is already the TaskDAG model_dump() from planner_server
         dag = TaskDAG(**dag_raw)
-        logger.info(
-            f"DAG received: {len(dag.tasks)} tasks — {dag.planning_reasoning}"
-        )
-
     except Exception as e:
-        logger.warning(f"Planner call failed ({e}), building fallback DAG")
+        logger.warning(f"Planner call failed ({e}), building fallback.")
         dag = build_fallback_dag(input_files)
 
-    # ── Step 2: Orchestrator executes DAG ─────────────────────────────────────
     orchestrator = Orchestrator()
-    return await orchestrator.execute(dag, input_files)
+    final_result = await orchestrator.execute(dag, input_files)
+    
+    # Cache output to prevent re-execution of identical file inputs
+    idempotency_engine.store_result(input_files, final_result)
+    
+    return final_result
 
-
-# ── Streamlit-safe synchronous wrapper ────────────────────────────────────────
 
 def run_analysis_sync(input_files: Dict[str, str]) -> Dict[str, Any]:
-    """
-    Synchronous wrapper for run_analysis().
-    Runs the async pipeline in a dedicated thread with its own event loop,
-    so Streamlit's main thread is never blocked by asyncio.run().
-    """
     result_holder: Dict[str, Any] = {}
 
     def _worker():
@@ -265,70 +167,59 @@ def run_analysis_sync(input_files: Dict[str, str]) -> Dict[str, Any]:
         except Exception as exc:
             logger.error(f"run_analysis failed: {exc}")
             result_holder["result"] = {
-                "patient_data":  {"status": "error"},
-                "lab_results":   {"status": "error"},
-                "risks":         [],
-                "final_report":  f"Pipeline error: {exc}",
-                "tasks":         [],
-                "execution_log": [f"❌ Pipeline error: {exc}"],
-                "warnings":      [str(exc)],
+                "patient_data": {"status": "error"}, "lab_results": {"status": "error"},
+                "risks": [], "final_report": f"Error: {exc}", "tasks": [],
+                "execution_log": [], "warnings": [str(exc)], "performance": {}
             }
         finally:
             loop.close()
 
     t = threading.Thread(target=_worker, daemon=True)
     t.start()
-    t.join(timeout=300)  # 5-minute hard limit
+    t.join(timeout=300)
+    return result_holder.get("result", {})
 
-    return result_holder.get("result", {
-        "patient_data": {}, "lab_results": {}, "risks": [],
-        "final_report": "", "tasks": [], "execution_log": [], "warnings": [],
-    })
-
-
-# ── CLI entry point ────────────────────────────────────────────────────────────
+def kill_processes_on_ports_windows(ports: List[int]) -> None:
+    for port in ports:
+        try:
+            output = subprocess.check_output(f"netstat -ano | findstr :{port}", shell=True).decode()
+            for line in output.strip().split('\n'):
+                if 'LISTENING' in line:
+                    pid = line.strip().split()[-1]
+                    if pid != '0':
+                        subprocess.call(f"taskkill /F /PID {pid}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
 
 if __name__ == "__main__":
-    import atexit
+    import uvicorn
+    from registry.agent_registry import create_registry_app
 
-    atexit.register(stop_agent_servers)
+    print("Cleaning up residual ports...")
+    kill_processes_on_ports_windows([8000, 8001, 8002, 8003, 8004, 8005])
 
-    def _sigterm(sig, frame):
-        stop_agent_servers()
-        sys.exit(0)
+    def registry_worker():
+        app = create_registry_app()
+        uvicorn.run(app, host="0.0.0.0", port=8000, log_level="warning")
 
-    signal.signal(signal.SIGTERM, _sigterm)
-    if hasattr(signal, "SIGINT"):
-        signal.signal(signal.SIGINT, _sigterm)
-
+    t_reg = threading.Thread(target=registry_worker, daemon=True)
+    t_reg.start()
+    
     print("=" * 60)
     print("  MedFlow AI — A2A + MCP Production System")
-    print("  Starting 5 independent MCP agent servers...")
+    print("  Starting 5 independent agents via Process Supervisor...")
     print("=" * 60)
 
-    start_agent_servers()
-
-    print("\nWaiting for all agents to become healthy...")
-    healthy = wait_for_agents(timeout=60)
-
-    if not healthy:
-        print("[FAIL] Some agents failed to start. Check logs/ directory for errors.")
-        stop_agent_servers()
-        sys.exit(1)
-
-    print("\n[OK] All agents ready!")
-    print("\nAgent Registry (SQLite-backed — shared across all processes):")
-    from registry.agent_registry import agent_registry
-    for a in agent_registry.list_all():
-        print(f"  * {a.agent_id:20s} {a.sse_url}  caps={a.capabilities}")
-
-    print("\nStreamlit UI:  streamlit run app.py")
-    print("Press Ctrl+C to stop all agents.\n")
-
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    
     try:
-        while True:
-            time.sleep(60)
+        loop.run_until_complete(start_supervisor())
+        print("\n[OK] Supervisor and Agents ready!\nStreamlit UI: streamlit run app.py")
+        loop.run_forever()
     except KeyboardInterrupt:
-        pass
+        print("Shutting down processes...")
+        if _supervisor:
+            loop.run_until_complete(_supervisor.stop_all())
     finally:
-        stop_agent_servers()
+        loop.close()
