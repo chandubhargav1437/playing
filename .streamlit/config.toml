@@ -1,0 +1,12 @@
+[server]
+# Railway injects $PORT — Streamlit reads this automatically
+headless = true
+enableCORS = false
+enableXsrfProtection = false
+# Do NOT hardcode port here — Railway sets $PORT env var at runtime
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"

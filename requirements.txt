@@ -1,43 +1,39 @@
 # MedFlow AI — Production Dependencies (A2A + MCP Edition)
 
-# ── MCP Protocol ──────────────────────────────────────────────────────────────
+# ── MCP Protocol ───────────────────────────────────────────────────────────────
 mcp>=1.6.0              # Official MCP Python SDK (FastMCP + SSE transport + client)
 
-# ── MCP Server runtime (SSE transport uses Starlette + uvicorn internally) ────
-httpx>=0.27.0           # Async HTTP client — agent health checks + MCP SSE client
-httpx-sse>=0.4.0        # SSE transport support for httpx
+# ── Async HTTP (agent health checks + MCP SSE client) ─────────────────────────
+httpx>=0.27.0
+httpx-sse>=0.4.0
 
-# ── AI / LLM ─────────────────────────────────────────────────────────────────
+# ── AI / LLM ──────────────────────────────────────────────────────────────────
 langchain>=0.2.0
-langchain-google-genai>=2.0.0   # Google Gemini (primary — uses GOOGLE_API_KEY)
-langchain-openai>=0.1.0         # OpenAI GPT-4o (fallback — uses OPENAI_API_KEY)
+langchain-google-genai>=2.0.0   # Google Gemini (primary)
+langchain-openai>=0.1.0         # OpenAI GPT-4o (fallback)
 
 # ── UI ────────────────────────────────────────────────────────────────────────
 streamlit>=1.35.0
+
+# ── Web server (registry + agent SSE endpoints) ───────────────────────────────
+uvicorn>=0.29.0
+fastapi>=0.111.0
+starlette>=0.37.0
 
 # ── Data processing ───────────────────────────────────────────────────────────
 pandas>=2.0.0
 openpyxl>=3.1.0         # Excel file reading
 pypdf>=4.0.0            # PDF text extraction
+plotly>=5.20.0
+
+# ── OCR / PDF rendering ───────────────────────────────────────────────────────
+pytesseract>=0.3.10
+pdf2image>=1.16.3
+Pillow>=10.0.0
+
+# ── Async file I/O ────────────────────────────────────────────────────────────
+aiofiles>=23.2.1
 
 # ── Validation & config ───────────────────────────────────────────────────────
 pydantic>=2.0.0
 python-dotenv>=1.0.0
-
-# ── REMOVED (replaced by A2A + MCP) ──────────────────────────────────────────
-# langgraph           ← replaced by core/task_dag.py + a2a/orchestrator.py
-# langchain-core      ← no longer needed for graph state
-
-pytesseract>=0.3.10
-pdf2image>=1.17.0
-Pillow>=10.0.0
-plotly>=5.20.0
-
-pytest>=8.0.0
-pytest-asyncio>=0.23.0
-
-aiofiles>=23.2.1
-
-pytesseract>=0.3.10
-pdf2image>=1.16.3
-Pillow>=10.0.0

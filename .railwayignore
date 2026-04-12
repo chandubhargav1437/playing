@@ -1,0 +1,65 @@
+# ─── Railway ignore file ───────────────────────────────────────────────────────
+# Files/directories NOT uploaded to Railway build context.
+# Keep this tight — faster builds, smaller images.
+
+# Version control
+.git
+.github
+.gitignore
+
+# Python cache
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info
+.eggs
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Database files (ephemeral — recreated at runtime)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs (runtime-generated)
+logs/
+
+# Test infrastructure
+tests/
+test_*.py
+conftest.py
+pytest.ini
+.pytest_cache/
+
+# Dev-only scripts
+_patch_css.py
+run_demo.py
+validate.py
+CLAUDE_OUTPUT/
+
+# Sensitive files
+.env
+open_ai_api.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache dirs
+cache/
+.cache/
+
+# Node (if any tooling)
+node_modules/

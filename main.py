@@ -99,7 +99,11 @@ async def start_supervisor() -> None:
     import multiprocessing as mp
     import functools
     
-    mp.set_start_method('spawn', force=True)
+    # 'spawn' is required on macOS; Linux defaults to 'fork' which is faster.
+    # On Railway (Linux) we let it use the default fork method.
+    import platform
+    if platform.system() != "Linux":
+        mp.set_start_method('spawn', force=True)
     
     configs = [
         AgentConfig(
@@ -179,15 +183,39 @@ def run_analysis_sync(input_files: Dict[str, str]) -> Dict[str, Any]:
     t.join(timeout=300)
     return result_holder.get("result", {})
 
-def kill_processes_on_ports_windows(ports: List[int]) -> None:
+def kill_processes_on_ports(ports: List[int]) -> None:
+    """Cross-platform port cleanup. Uses taskkill on Windows, fuser/lsof on Linux/macOS."""
+    import platform
+    system = platform.system()
     for port in ports:
         try:
-            output = subprocess.check_output(f"netstat -ano | findstr :{port}", shell=True).decode()
-            for line in output.strip().split('\n'):
-                if 'LISTENING' in line:
-                    pid = line.strip().split()[-1]
-                    if pid != '0':
-                        subprocess.call(f"taskkill /F /PID {pid}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if system == "Windows":
+                output = subprocess.check_output(
+                    f"netstat -ano | findstr :{port}", shell=True
+                ).decode()
+                for line in output.strip().split("\n"):
+                    if "LISTENING" in line:
+                        pid = line.strip().split()[-1]
+                        if pid and pid != "0":
+                            subprocess.call(
+                                f"taskkill /F /PID {pid}",
+                                shell=True,
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL,
+                            )
+            else:
+                # Linux / macOS (Railway runs Linux)
+                result = subprocess.run(
+                    ["lsof", "-ti", f":{port}"],
+                    capture_output=True, text=True
+                )
+                for pid in result.stdout.strip().split("\n"):
+                    if pid.strip():
+                        subprocess.call(
+                            ["kill", "-9", pid.strip()],
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                        )
         except Exception:
             pass
 
@@ -196,7 +224,7 @@ if __name__ == "__main__":
     from registry.agent_registry import create_registry_app
 
     print("Cleaning up residual ports...")
-    kill_processes_on_ports_windows([8000, 8001, 8002, 8003, 8004, 8005])
+    kill_processes_on_ports([8000, 8001, 8002, 8003, 8004, 8005])
 
     def registry_worker():
         app = create_registry_app()
